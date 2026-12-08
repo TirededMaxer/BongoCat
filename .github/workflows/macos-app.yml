@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   package:
+    if: github.repository == 'TirededMaxer/BongoCat'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4

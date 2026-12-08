@@ -27,6 +27,14 @@ if(WIN32)
 elseif(APPLE)
   enable_language(OBJC)
   enable_language(Swift)
+  # Only the settings library contains Swift sources. Archive the native runtime
+  # and link native consumers with their C/C++ drivers.
+  set(CMAKE_Swift_LINKER_PREFERENCE_PROPAGATES OFF)
+  execute_process(COMMAND "${CMAKE_Swift_COMPILER}" -print-target-info
+    OUTPUT_VARIABLE swift_target_info COMMAND_ERROR_IS_FATAL ANY)
+  string(JSON swift_libraries GET "${swift_target_info}" paths runtimeResourcePath)
+  target_link_directories(bongo_cat_runtime INTERFACE "${swift_libraries}/macosx")
+
   set(settings_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/settings")
   add_library(bongo_cat_settings STATIC
     "${settings_dir}/SettingsWindow.swift" "${settings_dir}/SettingsView.swift"
