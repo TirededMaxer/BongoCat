@@ -48,7 +48,7 @@ jobs:
           test "$(uname -m)" = "${{ matrix.arch }}"
           cmake --install build --prefix "$RUNNER_TEMP/stage"
           app="$RUNNER_TEMP/stage/BongoCat.app"
-          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/BongoCat"
+          test "$(lipo -archs "$app/Contents/MacOS/BongoCat")" = "${{ matrix.arch }}"
           test -f "$app/Contents/Resources/assets/models/standard/resources/cover.png"
           test -f "$app/Contents/Resources/assets/FrameworkShaders/VertShaderSrc.vert"
           iconset="$RUNNER_TEMP/BongoCat.iconset"
