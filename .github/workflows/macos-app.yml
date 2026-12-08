@@ -1,4 +1,4 @@
-name: macOS test app
+name: macOS Universal 2 test app
 on:
   push:
     branches: [main]
@@ -18,27 +18,66 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  package:
+  build:
     if: github.repository == 'TirededMaxer/BongoCat'
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: ${{ inputs.runner || 'macos-15' }}
+          - arch: x86_64
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Restore verified Live2D SDK and GLEW
         shell: pwsh
         run: ./.github/scripts/restore-cubism-sdk.ps1
-      - name: Configure Apple Silicon release
+      - name: Configure native release
         run: |
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DBONGO_CAT_REQUIRE_CUBISM=ON
       - name: Build and test
         run: |
           cmake --build build --parallel 3
           ctest --test-dir build --output-on-failure
-      - name: Sign and archive the app
+      - name: Stage tested architecture
         run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
           cmake --install build --prefix "$RUNNER_TEMP/stage"
           app="$RUNNER_TEMP/stage/BongoCat.app"
+          lipo -verify_arch "${{ matrix.arch }}" "$app/Contents/MacOS/BongoCat"
+          ditto -c -k --keepParent "$app" BongoCat.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slice-${{ matrix.arch }}
+          path: BongoCat.zip
+          compression-level: 0
+          retention-days: 1
+
+  package:
+    if: github.repository == 'TirededMaxer/BongoCat'
+    needs: build
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slice-*
+          path: slices
+      - name: Assemble and sign Universal 2 app
+        run: |
+          for arch in arm64 x86_64; do
+            ditto -x -k "slices/slice-$arch/BongoCat.zip" "$RUNNER_TEMP/$arch"
+          done
+          app="$RUNNER_TEMP/arm64/BongoCat.app"
+          intel="$RUNNER_TEMP/x86_64/BongoCat.app"
+          diff -qr "$app/Contents/Resources" "$intel/Contents/Resources"
+          lipo -create "$app/Contents/MacOS/BongoCat" "$intel/Contents/MacOS/BongoCat" -output "$RUNNER_TEMP/BongoCat"
+          install -m 755 "$RUNNER_TEMP/BongoCat" "$app/Contents/MacOS/BongoCat"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/BongoCat"
           test -f "$app/Contents/Resources/assets/models/standard/resources/cover.png"
           test -f "$app/Contents/Resources/assets/FrameworkShaders/VertShaderSrc.vert"
           iconset="$RUNNER_TEMP/BongoCat.iconset"
@@ -51,10 +90,10 @@ jobs:
           plutil -insert CFBundleIconFile -string icon.icns "$app/Contents/Info.plist"
           codesign --force --sign - "$app"
           codesign --verify --strict --deep "$app"
-          ditto -c -k --keepParent "$app" BongoCat-macos-arm64.zip
+          ditto -c -k --keepParent "$app" BongoCat-macos-universal.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: BongoCat-macos-arm64
-          path: BongoCat-macos-arm64.zip
+          name: BongoCat-macos-universal
+          path: BongoCat-macos-universal.zip
           compression-level: 0
           if-no-files-found: error
