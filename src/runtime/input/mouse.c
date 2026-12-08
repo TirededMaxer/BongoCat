@@ -29,19 +29,41 @@ void bongo_cat_app_track_hover(BongoCatApp *app, double x, double y) {
     app->hover_inside = inside;
     app->hover_deadline_ns = inside ? SDL_GetTicksNS() +
         (uint64_t)(app->settings.window.hide_delay_seconds * 1000000000.0) : 0;
+#ifndef __APPLE__
     if (!inside && app->hover_hidden) {
         bongo_cat_platform_set_opacity(&app->platform,
             app->session.window.opacity_percent / 100.0f);
         app->hover_hidden = false;
         bongo_cat_window_sync_click_through(app);
     }
+#endif
 }
 
 void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
     bool enabled = app->settings.window.hide_on_hover;
 #ifdef __APPLE__
-    enabled = enabled && app->settings.window.always_on_top && app->settings.window.pass_through;
-#endif
+    bool hide = enabled && app->hover_inside && app->hover_deadline_ns &&
+        now >= app->hover_deadline_ns && !app->window_drag_active &&
+        !app->drag_candidate && !app->resize_gesture && !app->pet_menu_open &&
+        (app->settings.window.pass_through || app->hover_hidden ||
+            (!app->left_mouse_down && !app->right_mouse_down));
+    if (hide != app->hover_hidden) {
+        app->hover_hidden = hide;
+        app->hover_fade_start_opacity = bongo_cat_platform_get_opacity(&app->platform);
+        app->hover_fade_start_ns = now;
+        bongo_cat_window_sync_click_through(app);
+    }
+    if (app->hover_fade_start_ns) {
+        const uint64_t duration_ns = 180000000ull;
+        uint64_t elapsed = now > app->hover_fade_start_ns ? now - app->hover_fade_start_ns : 0;
+        float progress = (float)SDL_min(elapsed, duration_ns) / (float)duration_ns;
+        float eased = progress * progress * (3.0f - 2.0f * progress);
+        float target = hide ? 0.0f : app->session.window.opacity_percent / 100.0f;
+        bongo_cat_platform_set_opacity(&app->platform, app->hover_fade_start_opacity +
+            (target - app->hover_fade_start_opacity) * eased);
+        if (elapsed >= duration_ns) app->hover_fade_start_ns = 0;
+    }
+#else
     if (!enabled && app->hover_hidden) {
         bongo_cat_platform_set_opacity(&app->platform, app->session.window.opacity_percent / 100.0f);
         app->hover_hidden = false;
@@ -52,6 +74,7 @@ void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
     bongo_cat_platform_set_opacity(&app->platform, 0.0f);
     app->hover_hidden = true;
     bongo_cat_window_sync_click_through(app);
+#endif
 }
 
 static bool reconcile_button(BongoCatApp *app, bool *current, bool pressed,

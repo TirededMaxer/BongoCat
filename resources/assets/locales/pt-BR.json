@@ -36,9 +36,8 @@
           "keepInScreen": "Quando ativado, a janela permanece automaticamente dentro dos limites da tela.",
           "obsBackground": "A captura da janela está preta?",
           "obsBackgroundHelp": "OBS: ative esta opção, use o método compatível com o Windows 7 e remova o fundo com um filtro de chave de cor.",
-          "windowSize": "Use a [roda do mouse] para ajustar o tamanho ou [mantenha o botão direito pressionado] e arraste para a direita para ampliar, para a esquerda para reduzir",
-          "hideOnHover": "Quando ativado, a janela se oculta automaticamente ao passar o mouse. Você pode definir um atraso; 0 significa ocultar imediatamente.",
-          "hoverRequires": "Ative as opções [Passagem de cliques] e [Sempre no Topo] acima."
+          "windowSize": "Use a [roda do mouse] para ajustar o tamanho ou [mantenha Shift e o botão direito pressionados] e arraste para a direita para ampliar, para a esquerda para reduzir",
+          "hideOnHover": "Quando ativado, a janela se oculta automaticamente ao passar o mouse. Você pode definir um atraso; 0 significa ocultar imediatamente."
         }
       },
       "general": {

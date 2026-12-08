@@ -134,6 +134,11 @@ typedef struct BongoCatApp {
     BongoCatMverPointerState mver_pointer;
     bool hover_inside;
     bool hover_hidden;
+#ifdef __APPLE__
+    uint64_t hover_fade_start_ns;
+    float hover_fade_start_opacity;
+    bool pet_menu_open;
+#endif
     bool pointer_known;
     bool pointer_hit_dirty;
     bool pointer_transparent;

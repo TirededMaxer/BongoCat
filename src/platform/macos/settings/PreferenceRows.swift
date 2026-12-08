@@ -70,7 +70,7 @@ struct PreferenceRows: View {
         row("rectangle.portrait.and.arrow.right", pass, hint: tip("passThrough", "You can also turn this off from the tray menu")) { toggle("pass", label: pass) }
         row("arrow.up.to.line", top) { toggle("top", label: top) }
         let hover = label("hideOnHover", "Hide on hover") + " (" + label("secondsUnit", "s") + ")"
-        row("eye", hover, hint: tip("hoverRequires", "Requires [Pass Through] and [Always on Top]")) {
+        row("eye", hover, hint: tip("hideOnHover", "Hide after the configured delay when the pointer enters the window.")) {
             stepper("delay", 0...60, 0.1); toggle("hover", label: hover)
         }
         VStack(alignment: .leading, spacing: 0) {
@@ -89,7 +89,7 @@ struct PreferenceRows: View {
                 .buttonStyle(PlainButtonStyle()).foregroundColor(petBlue).padding(.leading, 17).padding(.bottom, 10)
                 .alert(isPresented: $help) { Alert(title: Text(label("obsBackground","Solid background")), message: Text(tip("obsBackgroundHelp","Use chroma key for solid-background capture."))) }
         }
-        row("arrow.up.right.and.arrow.down.left", label("windowSize", "Window size"), hint: tip("windowSize","[Scroll] to resize, or [right-drag] horizontally")) {
+        row("arrow.up.right.and.arrow.down.left", label("windowSize", "Window size"), hint: tip("windowSize","[Scroll] to resize, or [Shift + right-drag] horizontally")) {
             stepper("scale", 10...500, 1)
             Button(label("resetPosition", "Reset")) { store.action("resetPosition") }.buttonStyle(BlueButton())
         }

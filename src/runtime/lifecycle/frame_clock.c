@@ -33,6 +33,9 @@ int bongo_cat_window_wait_timeout(const BongoCatApp *app, uint64_t now) {
         frame_deadline, now) : 250;
     if (bongo_cat_preferences_needs_frame(app->preferences) && wait_ms > 4)
         wait_ms = 4;
+#ifdef __APPLE__
+    if (app->hover_fade_start_ns && wait_ms > 16) wait_ms = 16;
+#endif
     if (app->wheel_animation_active && wait_ms > 8) wait_ms = 8;
     if (app->session.window.visible && !app->window_minimized &&
         app->click_through_applied && wait_ms > 16) wait_ms = 16;

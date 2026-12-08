@@ -32,8 +32,14 @@ void bongo_cat_window_drag_motion(BongoCatApp *app,
     if (!(buttons & SDL_BUTTON_LMASK)) {
         bongo_cat_window_drag_end(app); return;
     }
+    /* Cocoa's current NSEvent can change while SDL drains its event queue. */
+#ifdef __APPLE__
+    const bool track_pointer = true;
+#else
+    const bool track_pointer = app->settings.window.keep_in_screen;
+#endif
     if (app->window_drag_active) {
-        if (app->settings.window.keep_in_screen)
+        if (track_pointer)
             move_with_pointer(app, pointer_x, pointer_y);
         return;
     }
@@ -42,10 +48,10 @@ void bongo_cat_window_drag_motion(BongoCatApp *app,
     if (x * x + y * y < 9.0f) return;
     app->drag_candidate = false;
     app->window_drag_active = true;
-    if (app->settings.window.keep_in_screen) {
-        bongo_cat_window_drag_bounds_refresh(app);
+    if (track_pointer) {
+        if (app->settings.window.keep_in_screen) bongo_cat_window_drag_bounds_refresh(app);
         if (!SDL_CaptureMouse(true)) SDL_LogWarn(SDL_LOG_CATEGORY_VIDEO,
-            "Mouse capture is unavailable during constrained window drag: %s",
+            "Mouse capture is unavailable during window drag: %s",
             SDL_GetError());
         move_with_pointer(app, pointer_x, pointer_y);
     } else {

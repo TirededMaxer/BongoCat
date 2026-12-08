@@ -36,9 +36,8 @@
           "keepInScreen": "When enabled, the window automatically stays within the screen boundaries.",
           "obsBackground": "Window capture is black?",
           "obsBackgroundHelp": "OBS: enable this option, use the Windows 7 compatibility method, and remove the background with a color key filter.",
-          "windowSize": "[Scroll] to resize or [hold the right mouse button] and drag right to enlarge, left to shrink",
-          "hideOnHover": "When enabled, the window hides automatically on mouse hover. You can set a delay; 0 means hide immediately.",
-          "hoverRequires": "Requires both [Pass Through] and [Always on Top] above to be enabled."
+          "windowSize": "[Scroll] to resize or [hold Shift and the right mouse button] and drag right to enlarge, left to shrink",
+          "hideOnHover": "When enabled, the window hides automatically on mouse hover. You can set a delay; 0 means hide immediately."
         }
       },
       "general": {

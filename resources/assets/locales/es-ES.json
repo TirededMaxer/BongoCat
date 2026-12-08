@@ -36,9 +36,8 @@
           "keepInScreen": "Al activarlo, la ventana se mantiene automáticamente dentro de los límites de la pantalla.",
           "obsBackground": "¿La captura de ventana aparece en negro?",
           "obsBackgroundHelp": "OBS: activa esta opción, usa el método compatible con Windows 7 y elimina el fondo con un filtro de clave de color.",
-          "windowSize": "Usa la [rueda] para cambiar el tamaño o [mantén pulsado el botón derecho] y arrastra a la derecha para ampliar o a la izquierda para reducir",
-          "hideOnHover": "Al activarlo, la ventana se oculta automáticamente al pasar el ratón. Puede definir un retardo; 0 significa ocultar inmediatamente.",
-          "hoverRequires": "Requiere activar las opciones [Paso de clics] y [Siempre visible] de arriba."
+          "windowSize": "Usa la [rueda] para cambiar el tamaño o [mantén pulsados Mayús y el botón derecho] y arrastra a la derecha para ampliar o a la izquierda para reducir",
+          "hideOnHover": "Al activarlo, la ventana se oculta automáticamente al pasar el ratón. Puede definir un retardo; 0 significa ocultar inmediatamente."
         }
       },
       "general": {

@@ -152,10 +152,6 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
             }
         }
         if ([target isEqual:@"radius"] || [target isEqual:@"round"]) bongo_cat_macos_apply_corners(app);
-        if (!s->window.hide_on_hover || !s->window.pass_through || !s->window.always_on_top) {
-            if (app->hover_hidden) bongo_cat_platform_set_opacity(&app->platform,app->session.window.opacity_percent / 100);
-            app->hover_hidden = false;
-        }
         bongo_cat_app_reset_pointer_tracking(app);
         bongo_cat_window_mark_hit_dirty(app);
         bongo_cat_window_sync_click_through(app);

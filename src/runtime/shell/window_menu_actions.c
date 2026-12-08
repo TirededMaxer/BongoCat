@@ -73,8 +73,14 @@ void bongo_cat_window_show_context_menu(BongoCatApp *app) {
         tr(app, "native.removeDesktopPet", "Close this desktop pet"),
         app->secondary_pet || (app->settings.model.multiple_pets &&
             app->session.additional_model_count > 0)};
+#ifdef __APPLE__
+    app->pet_menu_open = true;
+#endif
     BongoCatMenuAction action = bongo_cat_platform_context_menu(
         &app->platform, &labels);
+#ifdef __APPLE__
+    app->pet_menu_open = false;
+#endif
     if (bongo_cat_window_menu_preview_applied(&preview, action))
         bongo_cat_preferences_invalidate(app->preferences);
     else bongo_cat_window_menu_action(app, action);

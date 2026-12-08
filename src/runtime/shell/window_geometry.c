@@ -119,15 +119,15 @@ bool bongo_cat_window_set_scale(BongoCatApp *app, float scale) {
 
 void bongo_cat_window_resize_by_pointer(BongoCatApp *app, const SDL_Event *event) {
     if (!(event->motion.state & SDL_BUTTON_RMASK)) return;
-#ifdef __APPLE__
-    float delta = event->motion.xrel;
-    if (delta == 0.0f) return;
-#else
     bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0 ||
         bongo_cat_input_shift_down(&app->input);
     if (!shift) return;
+#ifdef __APPLE__
+    float delta = event->motion.xrel;
+#else
     float delta = (event->motion.xrel + event->motion.yrel) * 0.5f;
 #endif
+    if (delta == 0.0f) return;
     bongo_cat_window_cancel_wheel_animation(app);
     if (!app->resize_gesture) {
         if (!SDL_GetWindowSize(app->window,
@@ -186,10 +186,15 @@ bool bongo_cat_window_geometry_self_test(BongoCatApp *app) {
     app->settings.window.always_on_top = true;
     app->session.window.opacity_percent = 100.0f;
     bongo_cat_app_track_hover(app, x + 10, y + 10);
-    bongo_cat_app_update_hover(app, SDL_GetTicksNS() + 1);
+    uint64_t now = SDL_GetTicksNS();
+    bongo_cat_app_update_hover(app, now);
+    bongo_cat_app_update_hover(app, now + 300000000ull);
     bool hidden = app->hover_hidden &&
         bongo_cat_platform_get_opacity(&app->platform) < 0.02f;
     bongo_cat_app_track_hover(app, bounds.x - 10, bounds.y - 10);
+    now = SDL_GetTicksNS();
+    bongo_cat_app_update_hover(app, now);
+    bongo_cat_app_update_hover(app, now + 300000000ull);
     bool restored = !app->hover_hidden &&
         SDL_fabsf(bongo_cat_platform_get_opacity(&app->platform) - 1.0f) < 0.02f;
     float safe_scale;

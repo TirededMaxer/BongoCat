@@ -36,9 +36,8 @@
           "keepInScreen": "Lorsque cette option est activée, la fenêtre reste automatiquement dans les limites de l'écran.",
           "obsBackground": "La capture de fenêtre est noire ?",
           "obsBackgroundHelp": "OBS : activez cette option, utilisez la méthode compatible Windows 7 et supprimez le fond avec un filtre d'incrustation couleur.",
-          "windowSize": "Utilisez la [molette] pour redimensionner ou [maintenez le bouton droit enfoncé] et glissez à droite pour agrandir, à gauche pour réduire",
-          "hideOnHover": "Lorsque cette option est activée, la fenêtre se masque au survol de la souris. Vous pouvez définir un délai ; 0 signifie immédiatement.",
-          "hoverRequires": "Activez les options [Passage des clics] et [Toujours au premier plan] ci-dessus."
+          "windowSize": "Utilisez la [molette] pour redimensionner ou [maintenez Maj et le bouton droit enfoncés] et glissez à droite pour agrandir, à gauche pour réduire",
+          "hideOnHover": "Lorsque cette option est activée, la fenêtre se masque au survol de la souris. Vous pouvez définir un délai ; 0 signifie immédiatement."
         }
       },
       "general": {
