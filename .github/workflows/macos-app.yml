@@ -1,0 +1,44 @@
+name: macOS test app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-test-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified Live2D SDK and GLEW
+        shell: pwsh
+        run: ./.github/scripts/restore-cubism-sdk.ps1
+      - name: Configure Apple Silicon release
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DBONGO_CAT_REQUIRE_CUBISM=ON
+      - name: Build and test
+        run: |
+          cmake --build build --parallel 3
+          ctest --test-dir build --output-on-failure
+      - name: Sign and archive the app
+        run: |
+          cmake --install build --prefix "$RUNNER_TEMP/stage"
+          app="$RUNNER_TEMP/stage/BongoCat.app"
+          test -f "$app/Contents/Resources/assets/models/standard/resources/cover.png"
+          codesign --force --sign - "$app"
+          codesign --verify --strict --deep "$app"
+          ditto -c -k --keepParent "$app" BongoCat-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BongoCat-macos-arm64
+          path: BongoCat-macos-arm64.zip
+          compression-level: 0
+          if-no-files-found: error
