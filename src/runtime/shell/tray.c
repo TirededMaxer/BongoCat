@@ -161,6 +161,18 @@ BongoCatTray *bongo_cat_tray_create(BongoCatApp *app, BongoCatError *error) {
         bongo_cat_tray_destroy(tray);
         return NULL;
     }
+#ifdef __APPLE__
+    /* In the source logo, the white cat and heart sit on a pink tile.
+       Extract the white ink before SDL downsamples it for the status bar. */
+    for (int y = 0; y < tray->icon.height; ++y) {
+        unsigned char *pixel = tray->icon.pixels + (size_t)y * tray->icon.width * 4;
+        for (int x = 0; x < tray->icon.width; ++x, pixel += 4) {
+            int white = SDL_clamp((int)pixel[1] - 132, 0, 123);
+            pixel[3] = (unsigned char)((pixel[3] * white + 61) / 123);
+            pixel[0] = pixel[1] = pixel[2] = 0;
+        }
+    }
+#endif
     if (!create_native_tray(tray, error)) {
         bongo_cat_tray_destroy(tray);
         return NULL;

@@ -133,6 +133,20 @@ static bool event_targets_main_window(BongoCatApp *app,
 bool bongo_cat_window_event(BongoCatApp *app, const SDL_Event *event) {
     bongo_cat_window_display_event(app, event);
     if (!event_targets_main_window(app, event)) return true;
+#ifdef __APPLE__
+    if ((app->settings.window.pass_through || app->hover_hidden) &&
+        (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN || event->type == SDL_EVENT_MOUSE_BUTTON_UP ||
+         event->type == SDL_EVENT_MOUSE_MOTION || event->type == SDL_EVENT_MOUSE_WHEEL))
+        return true;
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN && event->button.button == SDL_BUTTON_RIGHT) {
+        app->right_press_on_pet = true;
+        app->right_drag_distance = 0;
+    }
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_UP && event->button.button == SDL_BUTTON_RIGHT) {
+        if (!app->right_press_on_pet) return true;
+        app->right_press_on_pet = false;
+    }
+#endif
     if (event->type == SDL_EVENT_QUIT) return false;
     if (event->type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
         bongo_cat_window_set_visible(app, false);

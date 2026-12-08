@@ -10,8 +10,10 @@ final class SettingsStore: ObservableObject {
     @Published var page = 0
     @Published var notices = [String]()
     @Published var unread = false
-    @Published var progress: Float?
+    @Published var loadOutline: (id: String, progress: CGFloat)?
     @Published var recording: String?
+    private var recordingOriginal: String?
+    private var recordingBehavior = false
     var primary = ""
     var logo: NSImage?
     var icons = [NSImage]()
@@ -47,6 +49,12 @@ final class SettingsStore: ObservableObject {
     func t(_ key: String, _ fallback: String) -> String { backend.text(key, fallback) }
     func number(_ key: String) -> Double { options[key]?.doubleValue ?? 0 }
     func flag(_ key: String) -> Bool { options[key]?.boolValue ?? false }
+    func setOpacity(_ value: Double) {
+        let percent = min(100, max(10, value.rounded()))
+        guard percent != number("opacity") else { return }
+        _ = backend.apply("option", "opacity", String(percent))
+        options["opacity"] = NSNumber(value: percent)
+    }
     func set(_ key: String, _ value: Double) { action("option", key, String(value)) }
     func action(_ action: String, _ target: String = "", _ value: String = "") {
         if let error = backend.apply(action, target, value) { notify(error) }
@@ -70,31 +78,49 @@ final class SettingsStore: ObservableObject {
         notices = Array(([message] + notices).prefix(20))
         unread = true
     }
-    func stopRecording() {
+    func stopRecording(cancel: Bool = true) {
         if let monitor = monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
-        if recording != nil { _ = backend.apply("record", "", "0") }
+        if let key = recording {
+            if cancel, let original = recordingOriginal {
+                action(recordingBehavior ? "behaviorKey" : "shortcut", key, original)
+            }
+            _ = backend.apply("record", "", "0")
+        }
+        recordingOriginal = nil
         recording = nil
     }
     func record(_ target: String, behavior: Bool) {
+        guard recording != target else { return }
         stopRecording()
         recording = target
+        recordingBehavior = behavior
+        let original = behavior ? behaviors.first(where: { $0.id == target })?.shortcut : shortcuts[target]
+        var primaryKey: UInt16?
         _ = backend.apply("record", "", "1")
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             guard let self = self else { return event }
-            if event.isARepeat { return nil }
-            if event.keyCode == 53 { self.stopRecording(); return nil }
-            if event.keyCode == 51 || event.keyCode == 117 {
-                self.action(behavior ? "behaviorKey" : "shortcut", target, "")
-                self.stopRecording()
+            if event.type == .keyUp {
+                if event.keyCode == primaryKey { self.stopRecording(cancel: false) }
                 return nil
             }
-            guard let key = self.backend.keyName(event.keyCode) else { return nil }
-            let modifiers: [(NSEvent.ModifierFlags, String)] = [
-                (.control, "Control"), (.shift, "Shift"), (.option, "Alt"), (.command, "Meta")]
-            let chord = (modifiers.compactMap { event.modifierFlags.contains($0.0) ? $0.1 : nil } + [key]).joined(separator: "+")
-            self.action(behavior ? "behaviorKey" : "shortcut", target, chord)
-            self.stopRecording()
+            if event.isARepeat { return nil }
+            if event.keyCode == 53 { self.stopRecording(); return nil }
+            var chord = ""
+            if event.keyCode != 51 && event.keyCode != 117 {
+                guard let key = self.backend.keyName(event.keyCode) else { return nil }
+                let modifiers: [(NSEvent.ModifierFlags, String)] = [
+                    (.control, "Control"), (.shift, "Shift"), (.option, "Alt"), (.command, "Meta")]
+                chord = (modifiers.compactMap { event.modifierFlags.contains($0.0) ? $0.1 : nil } + [key]).joined(separator: "+")
+            }
+            if let error = self.backend.apply(behavior ? "behaviorKey" : "shortcut", target, chord) {
+                self.notify(error)
+                self.stopRecording()
+            } else {
+                primaryKey = event.keyCode
+                self.recordingOriginal = original ?? ""
+                self.refresh()
+            }
             return nil
         }
     }
@@ -148,7 +174,16 @@ private func controller(_ pointer: UnsafeMutableRawPointer) -> SettingsControlle
 @_cdecl("bc_settings_show") func showSettings(_ p: UnsafeMutableRawPointer, _ page: Int32) { controller(p).show(page: Int(page)) }
 @_cdecl("bc_settings_hide") func hideSettings(_ p: UnsafeMutableRawPointer) { controller(p).hide() }
 @_cdecl("bc_settings_refresh") func refreshSettings(_ p: UnsafeMutableRawPointer) { controller(p).store.refresh() }
-@_cdecl("bc_settings_progress") func progressSettings(_ p: UnsafeMutableRawPointer, _ value: Float) { controller(p).store.progress = value }
+@_cdecl("bc_settings_progress") func progressSettings(_ p: UnsafeMutableRawPointer, _ model: UnsafePointer<CChar>, _ value: Float) {
+    let settings = controller(p)
+    if value < 1 {
+        settings.store.loadOutline = (String(cString: model), CGFloat(value))
+        settings.window?.displayIfNeeded()
+        CATransaction.flush()
+    } else if settings.store.loadOutline != nil {
+        settings.store.loadOutline = nil
+    }
+}
 @_cdecl("bc_settings_notice") func noticeSettings(_ p: UnsafeMutableRawPointer, _ message: UnsafePointer<CChar>) {
     controller(p).store.notify(String(cString: message))
 }

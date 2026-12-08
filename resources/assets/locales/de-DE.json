@@ -37,7 +37,9 @@
           "obsBackground": "Fensteraufnahme schwarz?",
           "obsBackgroundHelp": "OBS: Diese Option aktivieren, die Windows-7-Kompatibilitätsmethode verwenden und den Hintergrund mit einem Farbschlüssel-Filter entfernen.",
           "windowSize": "Mit dem [Mausrad] die Größe ändern oder die [Umschalt- und rechte Maustaste gedrückt halten]: nach rechts ziehen zum Vergrößern, nach links zum Verkleinern",
-          "hideOnHover": "Wenn aktiviert, wird das Fenster beim Darüberfahren mit der Maus automatisch ausgeblendet. Die Verzögerung 0 blendet es sofort aus."
+          "windowSizeMac": "Mit dem [Mausrad] die Größe ändern oder die [rechte Maustaste gedrückt halten]: nach rechts ziehen zum Vergrößern, nach links zum Verkleinern",
+          "hideOnHover": "Wenn aktiviert, wird das Fenster beim Darüberfahren mit der Maus automatisch ausgeblendet. Die Verzögerung 0 blendet es sofort aus.",
+          "hoverRequires": "Die obigen Optionen [Klickdurchlässigkeit] und [Immer im Vordergrund] müssen aktiviert sein."
         }
       },
       "general": {

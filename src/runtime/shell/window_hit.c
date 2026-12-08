@@ -104,6 +104,10 @@ void bongo_cat_window_schedule_hit_check(BongoCatApp *app) {
 
 void bongo_cat_window_sync_click_through(BongoCatApp *app) {
     if (!app || !app->window) return;
+#ifdef __APPLE__
+    if (!bongo_cat_hover_available(&app->settings.window))
+        app->settings.window.hide_on_hover = false;
+#endif
     bool forced = app->settings.window.pass_through || app->hover_hidden;
     if (!forced && !bongo_cat_platform_dynamic_hit_supported()) {
         app->pointer_transparent = false;
@@ -130,6 +134,13 @@ void bongo_cat_window_sync_click_through(BongoCatApp *app) {
     app->click_through_applied = pointer_transparent;
     app->click_through_forced_applied = forced;
     app->click_through_valid = true;
+#ifdef __APPLE__
+    if (forced && forced_changed) {
+        if (app->drag_candidate || app->window_drag_active) bongo_cat_window_drag_end(app);
+        app->right_press_on_pet = false;
+        app->resize_gesture = false;
+    }
+#endif
     if (forced_changed) app->dirty = true;
 }
 

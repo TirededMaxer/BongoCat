@@ -46,13 +46,18 @@ struct PreferenceRows: View {
         Toggle(label, isOn: Binding(get: { store.flag(key) }, set: { store.set(key, $0 ? 1 : 0) }))
             .labelsHidden().toggleStyle(PetSwitch()).accessibilityLabel(label)
     }
-    private func stepper(_ key: String, _ range: ClosedRange<Double>, _ step: Double) -> some View {
+    private func stepper(_ key: String, _ range: ClosedRange<Double>, _ step: Double, defaultValue: Double) -> some View {
         let value = store.number(key)
-        return HStack(spacing: 6) {
-            Button("−") { store.set(key, max(range.lowerBound, value - step)) }
-            Text(String(format: step < 1 ? "%.1f" : "%.0f", value)).font(.system(size: 18, design: .monospaced)).frame(minWidth: 33)
-            Button("+") { store.set(key, min(range.upperBound, value + step)) }
-        }.font(.system(size: 18)).buttonStyle(PlainButtonStyle()).padding(.horizontal, 9)
+        let adjust: (Int) -> Void = { direction in
+            let next = (store.number(key) / step).rounded() * step + Double(direction) * step
+            store.set(key, min(range.upperBound, max(range.lowerBound, next)))
+        }
+        return HStack(spacing: 5) {
+            RepeatButton(title: "−") { adjust(-1) }.frame(width: 19)
+            NumberLabel(text: String(format: step < 1 ? "%.1f" : "%.0f", value),
+                        step: adjust, reset: { store.set(key, defaultValue) }).frame(width: 40)
+            RepeatButton(title: "+") { adjust(1) }.frame(width: 19)
+        }.padding(.horizontal, 7)
             .frame(height: 34).background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.06)))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.14)))
     }
@@ -70,8 +75,12 @@ struct PreferenceRows: View {
         row("rectangle.portrait.and.arrow.right", pass, hint: tip("passThrough", "You can also turn this off from the tray menu")) { toggle("pass", label: pass) }
         row("arrow.up.to.line", top) { toggle("top", label: top) }
         let hover = label("hideOnHover", "Hide on hover") + " (" + label("secondsUnit", "s") + ")"
-        row("eye", hover, hint: tip("hideOnHover", "Hide after the configured delay when the pointer enters the window.")) {
-            stepper("delay", 0...60, 0.1); toggle("hover", label: hover)
+        row("eye", hover, hint: tip("hoverRequires", "Requires both [Pass Through] and [Always on Top].")) {
+            Group {
+                stepper("delay", 0...60, 0.1, defaultValue: 0)
+                toggle("hover", label: hover)
+            }.disabled(!store.flag("hoverAvailable"))
+             .opacity(store.flag("hoverAvailable") ? 1 : 0.45)
         }
         VStack(alignment: .leading, spacing: 0) {
             row("square.inset.filled", label("obsBackground", "Solid background")) {
@@ -89,20 +98,24 @@ struct PreferenceRows: View {
                 .buttonStyle(PlainButtonStyle()).foregroundColor(petBlue).padding(.leading, 17).padding(.bottom, 10)
                 .alert(isPresented: $help) { Alert(title: Text(label("obsBackground","Solid background")), message: Text(tip("obsBackgroundHelp","Use chroma key for solid-background capture."))) }
         }
-        row("arrow.up.right.and.arrow.down.left", label("windowSize", "Window size"), hint: tip("windowSize","[Scroll] to resize, or [Shift + right-drag] horizontally")) {
-            stepper("scale", 10...500, 1)
-            Button(label("resetPosition", "Reset")) { store.action("resetPosition") }.buttonStyle(BlueButton())
+        row("arrow.up.right.and.arrow.down.left", label("windowSize", "Window size"), hint: tip("windowSizeMac","[Scroll] to resize, or [right-drag] horizontally")) {
+            stepper("scale", 10...500, 1, defaultValue: 100)
+            Button(label("resetPosition", "Reset")) { store.set("scale", 100) }.buttonStyle(BlueButton())
         }
         row("square", label("windowCorners", "Window corners") + " (%)") {
-            stepper("radius", 0...50, 1); toggle("round", label: label("windowCorners","Window corners"))
+            stepper("radius", 0...50, 1, defaultValue: 2); toggle("round", label: label("windowCorners","Window corners"))
         }
         row("circle.lefthalf.fill", label("opacity", "Opacity"), hint: store.t("composables.useAppMenu.labels.wheelOpacityHint","Ctrl+Wheel: opacity")) {
-            Slider(value: Binding(get: { store.number("opacity") }, set: { store.set("opacity",$0) }), in: 10...100, step: 1).frame(maxWidth: 140)
-            Text("\(Int(store.number("opacity")))%")
+            OpacitySlider(value: store.number("opacity"), label: label("opacity", "Opacity"), change: store.setOpacity)
+                .frame(width: 140)
+            NumberLabel(text: "\(Int(store.number("opacity").rounded()))%", compact: true,
+                        step: { store.setOpacity(store.number("opacity") + Double($0)) },
+                        reset: { store.setOpacity(100) }).frame(width: 46)
         }
         row("rectangle.inset.filled", label("keepInScreen","Keep on Screen")) { toggle("keep", label: label("keepInScreen","Keep on Screen")) }
         row("shuffle", label("randomExpression","Random expression")) {
-            stepper("interval",1...3600,1); toggle("random", label: label("randomExpression","Random expression"))
+            if store.flag("random") { stepper("interval",1...3600,1, defaultValue: 5) }
+            toggle("random", label: label("randomExpression","Random expression"))
         }
     }
     @ViewBuilder private var modelRows: some View {
@@ -111,7 +124,7 @@ struct PreferenceRows: View {
                  ["center","mouseCentered","Center pointer on pet","scope"],["ignore","ignoreMouse","Ignore mouse","cursorarrow.slash"]], id: \.self) { entry in
             row(entry[3], label(entry[1],entry[2])) { toggle(entry[0], label: label(entry[1],entry[2])) }
         }
-        row("speedometer", label("maxFPS","Maximum frame rate")) { stepper("fps",1...240,1) }
+        row("speedometer", label("maxFPS","Maximum frame rate")) { stepper("fps",1...240,1, defaultValue: 60) }
     }
     @ViewBuilder private var generalRows: some View {
         SettingSection(title: store.t(general + "labels.appSettings","Application"), icon: "app")
@@ -119,7 +132,9 @@ struct PreferenceRows: View {
         SettingSection(title: store.t(general + "labels.appearanceSettings","Appearance"), icon: "paintpalette")
         row("globe", store.t(general + "labels.language","Language")) {
             Picker("", selection: Binding(get: { Int(store.number("language")) }, set: { store.set("language",Double($0)) })) {
-                ForEach(Array(["English","简体中文","繁體中文","Français","Deutsch","日本語","한국어","Português","Русский","Español"].enumerated()), id: \.offset) { Text($0.element).tag($0.offset) }
+                ForEach([1, 2, 0, 3, 4, 5, 6, 7, 8, 9], id: \.self) { i in
+                    Text(["English","简体中文","繁體中文","Français","Deutsch","日本語","한국어","Português","Русский","Español"][i]).tag(i)
+                }
             }.labelsHidden().frame(width: 140)
         }
         row("circle.lefthalf.fill",store.t(general + "labels.themeMode","Theme")) {
@@ -129,6 +144,51 @@ struct PreferenceRows: View {
         }
     }
 }
+private struct OpacitySlider: NSViewRepresentable {
+    let value: Double
+    let label: String
+    let change: (Double) -> Void
+
+    final class Control: NSSlider {
+        var change: ((Double) -> Void)?
+        private(set) var tracking = false
+
+        override var mouseDownCanMoveWindow: Bool { false }
+
+        override func mouseDown(with event: NSEvent) {
+            tracking = true
+            super.mouseDown(with: event)
+            tracking = false
+            doubleValue = doubleValue.rounded()
+        }
+
+        override func scrollWheel(with event: NSEvent) {
+            guard event.scrollingDeltaY != 0 else { return }
+            doubleValue = min(maxValue, max(minValue, doubleValue.rounded() + (event.scrollingDeltaY > 0 ? 1 : -1)))
+            changed()
+        }
+
+        @objc func changed() { change?(doubleValue) }
+    }
+
+    func makeNSView(context: Context) -> Control {
+        let slider = Control()
+        slider.minValue = 10
+        slider.maxValue = 100
+        slider.numberOfTickMarks = 0
+        slider.isContinuous = true
+        slider.target = slider
+        slider.action = #selector(Control.changed)
+        return slider
+    }
+
+    func updateNSView(_ slider: Control, context: Context) {
+        slider.change = change
+        slider.setAccessibilityLabel(label)
+        if !slider.tracking && slider.doubleValue != value { slider.doubleValue = value }
+    }
+}
+
 struct PetSwitch: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(action: { configuration.isOn.toggle() }) {

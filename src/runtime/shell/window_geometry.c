@@ -119,12 +119,18 @@ bool bongo_cat_window_set_scale(BongoCatApp *app, float scale) {
 
 void bongo_cat_window_resize_by_pointer(BongoCatApp *app, const SDL_Event *event) {
     if (!(event->motion.state & SDL_BUTTON_RMASK)) return;
+#ifdef __APPLE__
+    if (!app->right_press_on_pet) return;
+    float delta = event->motion.xrel;
+    if (!app->resize_gesture) {
+        app->right_drag_distance += delta;
+        if (SDL_fabsf(app->right_drag_distance) < 5.0f) return;
+        delta = app->right_drag_distance;
+    }
+#else
     bool shift = (SDL_GetModState() & SDL_KMOD_SHIFT) != 0 ||
         bongo_cat_input_shift_down(&app->input);
     if (!shift) return;
-#ifdef __APPLE__
-    float delta = event->motion.xrel;
-#else
     float delta = (event->motion.xrel + event->motion.yrel) * 0.5f;
 #endif
     if (delta == 0.0f) return;
@@ -197,6 +203,8 @@ bool bongo_cat_window_geometry_self_test(BongoCatApp *app) {
     bongo_cat_app_update_hover(app, now + 300000000ull);
     bool restored = !app->hover_hidden &&
         SDL_fabsf(bongo_cat_platform_get_opacity(&app->platform) - 1.0f) < 0.02f;
+    app->settings.window.pass_through = false;
+    bongo_cat_window_sync_click_through(app);
     float safe_scale;
     int safe_width, safe_height;
     bool bounded = bongo_cat_window_scaled_size(8000, 4000, 100.0f, 500.0f,
@@ -213,13 +221,24 @@ bool bongo_cat_window_geometry_self_test(BongoCatApp *app) {
     bongo_cat_window_apply_geometry(app, x, y, 100.0f, 320, 240);
     SDL_Event motion = {.type = SDL_EVENT_MOUSE_MOTION};
     motion.motion.state = SDL_BUTTON_RMASK;
+#ifdef __APPLE__
+    app->right_press_on_pet = true;
+    app->right_drag_distance = 0;
+    motion.motion.xrel = 2.0f;
+    motion.motion.yrel = 30.0f;
+    bongo_cat_window_resize_by_pointer(app, &motion);
+    bool jitter_ignored = !app->resize_gesture;
+    motion.motion.xrel = 18.0f;
+#else
+    bool jitter_ignored = true;
     motion.motion.xrel = 20.0f;
+#endif
     motion.motion.yrel = 20.0f;
     bongo_cat_window_resize_by_pointer(app, &motion);
     SDL_SyncWindow(app->window);
     SDL_GetWindowSize(app->window, &width, &height);
     int gesture_width = width, gesture_height = height;
-    bool gesture = app->resize_gesture &&
+    bool gesture = jitter_ignored && app->resize_gesture &&
         app->session.window.scale_percent == 120.0f &&
         width == 384 && height == 288;
     SDL_Event released = {.type = SDL_EVENT_MOUSE_BUTTON_UP};

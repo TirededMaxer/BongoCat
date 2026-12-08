@@ -30,7 +30,6 @@ struct ModelsView: View {
     @State private var behaviorSheet = false
     @State private var deleting: SettingsModel?
     @State private var rename: String?
-    @State private var edit = ""
     private let columns = [GridItem(.adaptive(minimum: 160, maximum: 240), spacing: 14)]
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -39,9 +38,6 @@ struct ModelsView: View {
             HStack {
                 SettingSection(title: store.t("pages.preference.model.title","Models"),icon: "wand.and.stars")
                 Link(store.t("pages.preference.model.tooltips.moreModels","More models"),destination: URL(string: "https://bongocat.pet/models")!)
-            }
-            if let progress = store.progress, progress < 1 {
-                ProgressView(value: Double(progress))
             }
             LazyVGrid(columns: columns, spacing: 14) {
                 Button(action: { store.chooseFolders() }) {
@@ -81,7 +77,8 @@ struct ModelsView: View {
         }
     }
     private func card(_ model: SettingsModel) -> some View {
-        VStack(spacing: 5) {
+        let outline = store.loadOutline.flatMap { $0.id == model.id ? $0.progress : nil }
+        return VStack(spacing: 5) {
             Button(action: { store.action("select",model.id) }) {
                 ZStack {
                     Color.secondary.opacity(0.06)
@@ -89,9 +86,14 @@ struct ModelsView: View {
                 }.frame(height: 98)
             }.buttonStyle(PlainButtonStyle())
             if rename == model.id {
-                TextField("",text: $edit,onCommit: { store.action("modelName",model.id,edit); rename = nil })
+                RenameField(initial: model.name) { result in
+                    if let result = result { store.action("modelName", model.id, result) }
+                    if rename == model.id { rename = nil }
+                }.frame(height: 23)
             } else {
-                Text(model.name).lineLimit(1).onTapGesture(count: 2) { edit = model.name; rename = model.id }
+                Button(action: { store.stopRecording(); rename = model.id }) {
+                    Text(model.name).lineLimit(1).frame(maxWidth: .infinity)
+                }.buttonStyle(PlainButtonStyle())
             }
             Divider()
             HStack {
@@ -106,7 +108,14 @@ struct ModelsView: View {
                     iconButton(14) { deleting = model }.disabled(store.flag("busy"))
                 }
             }.frame(height: 27)
-        }.padding(4).overlay(RoundedRectangle(cornerRadius: 12).stroke(model.active ? petPink : Color.secondary.opacity(0.18),lineWidth: model.active ? 2 : 1))
+        }.padding(4).overlay(
+            ZStack {
+                RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.18))
+                RoundedRectangle(cornerRadius: 12)
+                    .trim(from: 0, to: outline ?? (model.active ? 1 : 0))
+                    .stroke(petPink, lineWidth: 2)
+            }.allowsHitTesting(false)
+        )
     }
     private func iconButton(_ index: Int, action: @escaping () -> Void) -> some View {
         Button(action: action) { AtlasIcon(store: store,index: index,size: 16).frame(maxWidth: .infinity) }.buttonStyle(PlainButtonStyle())
@@ -147,7 +156,6 @@ private struct BehaviorsView: View {
     let close: () -> Void
     @State private var expression = false
     @State private var rename: String?
-    @State private var name = ""
     var body: some View {
         VStack(spacing: 12) {
             HStack {
@@ -163,9 +171,13 @@ private struct BehaviorsView: View {
                 ForEach(store.behaviors.filter { $0.expression == expression }) { item in
                     HStack {
                         if rename == item.id {
-                            TextField("",text: $name,onCommit: { store.action("behaviorName",item.id,name); rename = nil })
+                            RenameField(initial: item.name) { result in
+                                if let result = result { store.action("behaviorName", item.id, result) }
+                                if rename == item.id { rename = nil }
+                            }.frame(height: 23)
                         } else {
-                            Text(item.name).onTapGesture(count: 2) { name = item.name; rename = item.id }
+                            Button(item.name) { store.stopRecording(); rename = item.id }
+                                .buttonStyle(PlainButtonStyle())
                         }
                         Spacer()
                         ShortcutField(store: store,key: item.id,value: item.shortcut,behavior: true)

@@ -42,7 +42,8 @@ void bongo_cat_app_track_hover(BongoCatApp *app, double x, double y) {
 void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
     bool enabled = app->settings.window.hide_on_hover;
 #ifdef __APPLE__
-    bool hide = enabled && app->hover_inside && app->hover_deadline_ns &&
+    bool hide = enabled && bongo_cat_hover_available(&app->settings.window) &&
+        app->hover_inside && app->hover_deadline_ns &&
         now >= app->hover_deadline_ns && !app->window_drag_active &&
         !app->drag_candidate && !app->resize_gesture && !app->pet_menu_open &&
         (app->settings.window.pass_through || app->hover_hidden ||

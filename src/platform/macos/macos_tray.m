@@ -87,6 +87,7 @@ void bongo_cat_platform_set_tray_callbacks(void *tray,
     tray_target = [[BongoCatTrayTarget alloc] initWithItem:native->status_item
         menu:native->menu->menu callback:left_click modalTick:modal_tick
         userdata:userdata];
+    [[[native->status_item button] image] setTemplate:YES];
     [native->status_item setMenu:nil];
     [[native->status_item button] setTarget:tray_target];
     [[native->status_item button] setAction:@selector(clicked:)];

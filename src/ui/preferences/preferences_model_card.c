@@ -93,31 +93,6 @@ static void action_icon(BongoCatPreferences *value,
             bounds.y + (bounds.h - 18) * .5f, 18, 18), color);
 }
 
-void bongo_cat_preferences_model_select(BongoCatPreferences *value,
-    const BongoCatModelEntry *entry) {
-    if (!value || !entry) return;
-    if (value->model_loading && !strcmp(entry->id, value->loading_model_id))
-        return;
-    bool multiple = value->app->settings.model.multiple_pets;
-    bool selected = bongo_cat_app_model_active(value->app, entry->id);
-    if (multiple && !selected && bongo_cat_app_active_model_count(value->app) >=
-            BONGO_CAT_ACTIVE_MODEL_CAP) {
-        bongo_cat_preferences_notice_show(value->app, tr(value->app,
-            "native.multiplePetsLimit",
-            "Up to 8 desktop pets can be displayed at once"), true);
-        return;
-    }
-    snprintf(value->pending_model_id, sizeof(value->pending_model_id),
-        "%s", entry->id);
-    value->pending_model_multiple = multiple;
-    value->pending_model_active = !selected;
-    if (!multiple && strcmp(entry->id, value->app->session.active_model_id))
-        bongo_cat_preferences_model_visual_begin(value, entry->id);
-    value->model_selection_pending = true;
-    value->model_load_progress = 0.0f;
-    bongo_cat_preferences_invalidate(value);
-}
-
 static void open_model_directory(BongoCatPreferences *value,
     const BongoCatModelEntry *entry) {
     const char *directory = entry->storage_directory[0] ?

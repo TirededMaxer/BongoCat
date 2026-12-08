@@ -1,5 +1,6 @@
 #import "SettingsBridge.h"
 #include "preferences_state.h"
+#include "preferences_model_card.h"
 #include "bongo_cat/preferences.h"
 #include "bongo_cat/tray.h"
 #include "bongo_cat/path.h"
@@ -59,9 +60,9 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         shortcuts[k] = string(shortcut(&s->shortcuts,k));
     for (size_t i = 0; i < app->models.count; ++i) {
         BongoCatModelEntry *e = &app->models.entries[i];
-        const char *name = bongo_cat_settings_model_label(s,e->id);
+        const char *name = bongo_cat_model_name(s,e);
         NSString *path = string(e->adapter_directory);
-        [models addObject:@{@"id":string(e->id), @"name":string(name && *name ? name : e->display_name[0] ? e->display_name : e->id),
+        [models addObject:@{@"id":string(e->id), @"name":string(name),
             @"cover":[path stringByAppendingPathComponent:@"resources/cover.png"],
             @"active":@(bongo_cat_app_model_active(app,e->id)), @"managed":@(e->managed),
             @"preset":@(e->preset), @"mode":@(e->mode)}];
@@ -76,7 +77,7 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
     }
     return @{@"models":models, @"behaviors":behaviors, @"shortcuts":shortcuts, @"primary":string(app->session.active_model_id),
         @"assets":string(app->asset_root), @"options":@{@"pass":@(s->window.pass_through), @"top":@(s->window.always_on_top),
-        @"hover":@(s->window.hide_on_hover), @"delay":@(s->window.hide_delay_seconds), @"solid":@(s->window.obs_background),
+        @"hoverAvailable":@(bongo_cat_hover_available(&s->window)), @"hover":@(s->window.hide_on_hover), @"delay":@(s->window.hide_delay_seconds), @"solid":@(s->window.obs_background),
         @"color":@(s->window.obs_background_color), @"scale":@(w->scale_percent), @"opacity":@(w->opacity_percent),
         @"round":@(s->window.round_corners), @"radius":@(s->window.corner_percent), @"keep":@(s->window.keep_in_screen),
         @"random":@(s->window.random_expression), @"interval":@(s->window.random_expression_interval_seconds),
@@ -112,18 +113,10 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         return nil;
     }
     if ([action isEqual:@"close"]) { bongo_cat_preferences_close(p); return nil; }
-    if ([action isEqual:@"resetPosition"]) {
-        SDL_DisplayID display = SDL_GetDisplayForWindow(app->window);
-        SDL_Rect bounds;
-        int width, height;
-        if (SDL_GetDisplayUsableBounds(display,&bounds) && SDL_GetWindowSize(app->window,&width,&height))
-            bongo_cat_window_drag_to(app,bounds.x + (bounds.w - width) / 2,bounds.y + (bounds.h - height) / 2);
-        return nil;
-    }
     if ([action isEqual:@"option"]) {
         if ([target isEqual:@"top"]) { s->window.always_on_top = on; bongo_cat_platform_set_always_on_top(&app->platform,on); }
         else if ([target isEqual:@"pass"]) s->window.pass_through = on;
-        else if ([target isEqual:@"hover"]) s->window.hide_on_hover = on;
+        else if ([target isEqual:@"hover"]) s->window.hide_on_hover = on && bongo_cat_hover_available(&s->window);
         else if ([target isEqual:@"delay"]) s->window.hide_delay_seconds = number;
         else if ([target isEqual:@"round"]) s->window.round_corners = on;
         else if ([target isEqual:@"radius"]) s->window.corner_percent = number;
@@ -134,6 +127,7 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         } else if ([target isEqual:@"opacity"]) {
             bongo_cat_window_cancel_wheel_animation(app); app->session.window.opacity_percent = number;
             if (!app->hover_hidden) bongo_cat_platform_set_opacity(&app->platform,number / 100);
+            return nil;
         } else if ([target isEqual:@"keep"]) { s->window.keep_in_screen = on; if (on) bongo_cat_window_clamp_to_display(app); }
         else if ([target isEqual:@"random"]) { s->window.random_expression = on; bongo_cat_random_expression_reset(app); }
         else if ([target isEqual:@"interval"]) { s->window.random_expression_interval_seconds = number; bongo_cat_random_expression_reset(app); }
@@ -156,13 +150,14 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         bongo_cat_window_mark_hit_dirty(app);
         bongo_cat_window_sync_click_through(app);
     } else if ([action isEqual:@"select"]) {
-        if (p->model_loading || p->model_selection_pending) return nil;
-        snprintf(p->pending_model_id, sizeof(p->pending_model_id), "%s", id);
-        p->pending_model_multiple = s->model.multiple_pets;
-        p->pending_model_active = !bongo_cat_app_model_active(app, id);
-        p->model_selection_pending = true;
+        bongo_cat_preferences_model_select(p,bongo_cat_models_find(&app->models,id));
     } else if ([action isEqual:@"remove"]) bongo_cat_app_remove_model(app,id,&error);
-    else if ([action isEqual:@"modelName"]) bongo_cat_settings_set_model_label(s,id,value.UTF8String);
+    else if ([action isEqual:@"modelName"]) {
+        const BongoCatModelEntry *entry = bongo_cat_models_find(&app->models,id);
+        if (!entry) return nil;
+        NSString *name = [value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        bongo_cat_settings_set_model_label(s,id,[name isEqual:string(bongo_cat_model_default_name(entry))] ? "" : name.UTF8String);
+    }
     else if ([action isEqual:@"folder"]) {
         const BongoCatModelEntry *e = bongo_cat_models_find(&app->models,id);
         if (e && !bongo_cat_platform_open_directory(e->storage_directory[0] ? e->storage_directory : e->directory))
@@ -176,6 +171,13 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
             dest = rename ? b->label : b->shortcut;
         }
         if (!dest) return nil;
+        if (rename) {
+            value = [value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+            for (size_t i = 0; i < app->behaviors.count; ++i) {
+                BongoCatBehaviorEntry *entry = &app->behaviors.entries[i];
+                if (!strcmp(entry->id,id) && [value isEqual:string(entry->label)]) { value = @""; break; }
+            }
+        }
         if (!rename && value.length && bongo_cat_settings_shortcut_conflicts(s,value.UTF8String,dest))
             return [self text:@"components.shortcut.hints.alreadyUsed" fallback:@"Shortcut already in use"];
         snprintf(dest,rename ? BONGO_CAT_ID_CAP : BONGO_CAT_SHORTCUT_CAP,"%s",value.UTF8String);

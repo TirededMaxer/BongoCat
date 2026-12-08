@@ -40,7 +40,8 @@ elseif(APPLE)
   set(settings_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/settings")
   add_library(bongo_cat_settings STATIC
     "${settings_dir}/SettingsWindow.swift" "${settings_dir}/SettingsView.swift"
-    "${settings_dir}/ModelSettings.swift" "${settings_dir}/PreferenceRows.swift")
+    "${settings_dir}/ModelSettings.swift" "${settings_dir}/PreferenceRows.swift"
+    "${settings_dir}/SettingsControls.swift")
   set_target_properties(bongo_cat_settings PROPERTIES Swift_LANGUAGE_VERSION 5)
   target_compile_options(bongo_cat_settings PRIVATE
     -import-objc-header "${settings_dir}/SettingsBridge.h")

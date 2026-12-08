@@ -153,6 +153,10 @@ typedef struct BongoCatApp {
     bool window_minimized;
     double pointer_x, pointer_y;
     bool resize_gesture;
+#ifdef __APPLE__
+    bool right_press_on_pet;
+    float right_drag_distance;
+#endif
     float resize_scale_start, resize_scale_target;
     int resize_base_width, resize_base_height;
     bool resize_pending;

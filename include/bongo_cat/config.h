@@ -58,6 +58,12 @@ typedef struct BongoCatWindowPreferences {
     float random_expression_interval_seconds;
 } BongoCatWindowPreferences;
 
+#ifdef __APPLE__
+static inline bool bongo_cat_hover_available(const BongoCatWindowPreferences *window) {
+    return window->pass_through && window->always_on_top;
+}
+#endif
+
 typedef struct BongoCatWindowState {
     bool visible;
     bool position_known;

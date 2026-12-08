@@ -107,7 +107,18 @@ void bongo_cat_platform_shutdown(BongoCatPlatform *platform) {
 }
 void bongo_cat_platform_set_click_through(BongoCatPlatform *platform,
     bool forced, bool pointer_transparent) {
-    [native_window(platform) setIgnoresMouseEvents:forced || pointer_transparent];
+    bool ignore = forced || pointer_transparent;
+    if (SDL_GetWindowFlags(platform->window) & SDL_WINDOW_TRANSPARENT) {
+        /* Cocoa's SDL mouse-move handler recomputes ignoresMouseEvents from
+           the SDL shape. Give it the same hit decision as the native window. */
+        Uint8 rgba[4] = {255, 255, 255, ignore ? 0 : 255};
+        SDL_Surface *shape = SDL_CreateSurfaceFrom(1, 1, SDL_PIXELFORMAT_RGBA32, rgba, 4);
+        if (shape) {
+            SDL_SetWindowShape(platform->window, shape);
+            SDL_DestroySurface(shape);
+        }
+    }
+    [native_window(platform) setIgnoresMouseEvents:ignore];
 }
 bool bongo_cat_platform_set_opacity(BongoCatPlatform *platform, float opacity) {
     if (!platform || !platform->window) return false;

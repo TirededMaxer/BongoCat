@@ -13,7 +13,7 @@ extern void bc_settings_show(void *controller, int page);
 extern void bc_settings_hide(void *controller);
 extern void bc_settings_refresh(void *controller);
 extern void bc_settings_notice(void *controller, const char *message);
-extern void bc_settings_progress(void *controller, float progress);
+extern void bc_settings_progress(void *controller, const char *model, float progress);
 
 void bongo_cat_macos_apply_corners(BongoCatApp *app) {
     NSWindow *window = (__bridge NSWindow *)SDL_GetPointerProperty(
@@ -65,7 +65,7 @@ void bongo_cat_preferences_close(BongoCatPreferences *p) {
     bc_settings_hide(p->native_settings);
 }
 bool bongo_cat_preferences_visible(const BongoCatPreferences *p) { return p && p->visible; }
-bool bongo_cat_preferences_needs_frame(BongoCatPreferences *p) { return p && p->visible && p->render_dirty; }
+bool bongo_cat_preferences_needs_frame(BongoCatPreferences *p) { return p && p->visible && (p->render_dirty || p->model_load_visual_active); }
 void bongo_cat_preferences_input_begin(BongoCatPreferences *p) { (void)p; }
 void bongo_cat_preferences_input_end(BongoCatPreferences *p) { (void)p; }
 bool bongo_cat_preferences_event(BongoCatPreferences *p, const SDL_Event *event) {
@@ -76,6 +76,13 @@ bool bongo_cat_preferences_shortcuts_blocked(const BongoCatPreferences *p) {
 }
 void bongo_cat_preferences_render(BongoCatPreferences *p) {
     if (!p || !p->visible) return;
+    if (p->model_load_visual_active) {
+        float progress = bongo_cat_preferences_model_visual_progress(p, p->model_load_visual_id);
+        bc_settings_progress(p->native_settings, p->model_load_visual_id, progress);
+        if (p->model_loading) return;
+    } else if (p->render_dirty) {
+        bc_settings_progress(p->native_settings, "", 1);
+    }
     bool busy = bongo_cat_preferences_import_is_open(p->import_dialog) || bongo_cat_app_model_refresh_busy(p->app);
     if (!p->render_dirty && busy == p->native_busy && p->native_settings_hash == p->app->settings_observed_hash &&
         p->native_session_hash == p->app->session_observed_hash) return;
@@ -87,22 +94,6 @@ void bongo_cat_preferences_render(BongoCatPreferences *p) {
 }
 void bongo_cat_preferences_invalidate(BongoCatPreferences *p) { if (p) p->render_dirty = true; }
 void bongo_cat_preferences_models_changed(BongoCatPreferences *p) { bongo_cat_preferences_invalidate(p); }
-void bongo_cat_preferences_process_model_selection(BongoCatPreferences *p) {
-    if (!p || !p->model_selection_pending || p->model_loading) return;
-    p->model_selection_pending = false;
-    p->model_loading = true;
-    BongoCatError error = {0};
-    bool success = p->pending_model_multiple
-        ? bongo_cat_app_set_model_active(p->app, p->pending_model_id, p->pending_model_active, &error)
-        : bongo_cat_app_select_model_with_error(p->app, p->pending_model_id, &error);
-    p->model_loading = false;
-    if (!success) bongo_cat_preferences_notice_show(p->app, error.message, true);
-    if (p->visible) bc_settings_progress(p->native_settings, 1);
-    bongo_cat_preferences_invalidate(p);
-}
-void bongo_cat_preferences_model_load_progress(BongoCatPreferences *p,float progress) {
-    if (p && p->visible) bc_settings_progress(p->native_settings,progress);
-}
 bool bongo_cat_preferences_model_cover_reload(BongoCatApp *app,const char *path) {
     (void)path; bongo_cat_preferences_invalidate(app->preferences); return true;
 }
