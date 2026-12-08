@@ -16,10 +16,15 @@ function(bongo_cat_stage_cubism_assets target)
   if(NOT BONGO_CAT_CUBISM_ENABLED)
     return()
   endif()
+  if(APPLE)
+    set(shader_destination "$<TARGET_BUNDLE_CONTENT_DIR:${target}>/Resources/assets/FrameworkShaders")
+  else()
+    set(shader_destination "$<TARGET_FILE_DIR:${target}>/FrameworkShaders")
+  endif()
   add_custom_command(TARGET ${target} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
       "${BONGO_CAT_CUBISM_SDK}/Framework/src/Rendering/OpenGL/Shaders/Standard"
-      "$<TARGET_FILE_DIR:${target}>/FrameworkShaders")
+      "${shader_destination}")
   if(UNIX AND NOT APPLE)
     install(DIRECTORY
       "${CUBISM_FRAMEWORK_PATH}/src/Rendering/OpenGL/Shaders/Standard/"
