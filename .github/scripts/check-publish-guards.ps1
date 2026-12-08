@@ -50,7 +50,7 @@ function Get-PublishingGuardFailures {
         $matched = @($sensitiveMarkers | Where-Object { $jobText.Contains($_) })
         if ($matched.Count -eq 0) { continue }
         $allowedGuards = $upstreamGuards
-        if ($Label -eq 'macos-app.yml' -and $jobName -in @('build', 'package')) {
+        if ($Label -eq 'macos-app.yml' -and $jobName -eq 'build') {
             $allowedGuards = @("github.repository == 'TirededMaxer/BongoCat'")
         }
         $guarded = @($allowedGuards | Where-Object {

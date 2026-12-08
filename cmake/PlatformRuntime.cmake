@@ -35,6 +35,8 @@ elseif(APPLE)
   string(JSON swift_libraries GET "${swift_target_info}" paths runtimeResourcePath)
   target_link_directories(bongo_cat_runtime INTERFACE "${swift_libraries}/macosx")
 
+  target_link_options(bongo_cat_runtime INTERFACE
+    "LINKER:-rpath,/usr/lib/swift" "LINKER:-rpath,@executable_path/../Frameworks")
   set(settings_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/settings")
   add_library(bongo_cat_settings STATIC
     "${settings_dir}/SettingsWindow.swift" "${settings_dir}/SettingsView.swift"
