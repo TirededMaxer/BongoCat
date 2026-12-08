@@ -165,6 +165,9 @@ static void reload_secondary_settings(BongoCatApp *app) {
     app->settings = settings;
     if (model_changed) app->dirty = true;
     if (window_changed) {
+#ifdef __APPLE__
+        bongo_cat_macos_apply_corners(app);
+#endif
         app->dirty = true;
         bongo_cat_platform_set_always_on_top(&app->platform,
             app->settings.window.always_on_top);

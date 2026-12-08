@@ -25,16 +25,20 @@
           "randomExpression": "Expresiones aleatorias",
           "obsBackground": "Fondo sólido",
           "hideOnHover": "Ocultar al pasar el ratón",
-          "maxFPS": "Frecuencia máxima de fotogramas"
+          "maxFPS": "Frecuencia máxima de fotogramas",
+          "secondsUnit": "s",
+          "windowCorners": "Esquinas redondeadas",
+          "resetPosition": "Restablecer"
         },
         "hints": {
-          "passThrough": "Al activarlo, los clics atraviesan la ventana sin afectarla.",
+          "passThrough": "También puedes desactivarlo con un clic derecho en el icono de la bandeja",
           "alwaysOnTop": "Al activarlo, la ventana permanece por encima de las demás.",
           "keepInScreen": "Al activarlo, la ventana se mantiene automáticamente dentro de los límites de la pantalla.",
           "obsBackground": "¿La captura de ventana aparece en negro?",
           "obsBackgroundHelp": "OBS: activa esta opción, usa el método compatible con Windows 7 y elimina el fondo con un filtro de clave de color.",
-          "windowSize": "Mueva el ratón al borde de la ventana o mantenga Mayús y arrastre con el botón derecho para cambiar el tamaño.",
-          "hideOnHover": "Al activarlo, la ventana se oculta automáticamente al pasar el ratón. Puede definir un retardo; 0 significa ocultar inmediatamente."
+          "windowSize": "Usa la [rueda] para cambiar el tamaño o [mantén pulsado el botón derecho] y arrastra a la derecha para ampliar o a la izquierda para reducir",
+          "hideOnHover": "Al activarlo, la ventana se oculta automáticamente al pasar el ratón. Puede definir un retardo; 0 significa ocultar inmediatamente.",
+          "hoverRequires": "Requiere activar las opciones [Paso de clics] y [Siempre visible] de arriba."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "Acerca de",
-        "labels": {
-          "aboutApp": "Acerca de la aplicación",
-          "appLog": "Registros de la aplicación"
-        },
-        "hints": {
-          "copySuccess": "Copiado correctamente"
-        },
-        "buttons": {
-          "copy": "Copiar",
-          "viewLog": "Ver registros"
-        }
+        "title": "Acerca de"
       }
     }
   },
@@ -199,29 +192,7 @@
       "diagnosticLog": "Registro de diagnóstico:"
     },
     "support": {
-      "title": "Acerca de",
       "website": "Sitio web: bongocat.pet",
-      "heroText": "Gracias por su apoyo. Cada uso y cada difusión ayudan a BongoCat a seguir creciendo.",
-      "version": "Versión de la aplicación",
-      "checkUpdate": "Buscar actualizaciones",
-      "feedback": "Comentarios",
-      "openLogs": "Abrir registros",
-      "openLogsFailed": "No se pudo abrir la carpeta de registros",
-      "latest": "Ya está actualizado",
-      "checkingUpdate": "Comprobando...",
-      "updateAvailable": "Nueva versión disponible:",
-      "updateFailed": "No se pudieron buscar actualizaciones",
-      "downloadUpdate": "Descargar v%s",
-      "openStore": "Abrir Microsoft Store",
-      "viewReleases": "Ver versiones",
-      "openUpdateFailed": "No se pudo abrir la página de actualización",
-      "works": "Más aplicaciones",
-      "worksText": "Más creaciones de vladelaina que vale la pena probar",
-      "refactorDeveloper": "Desarrollador que reescribió BongoCat en C y que también es su mantenedor actual",
-      "community": "Comunidad",
-      "qqGroup": "Grupo de QQ",
-      "coffee": "¿Invitar a un café al desarrollador?",
-      "starOnGitHub": "Estrella GitHub!",
       "by": "por "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "Seleccionado",
     "import": "Importar",
     "importing": "Importando...",
-    "builtIn": "integrado"
+    "builtIn": "integrado",
+    "noNotifications": "Sin notificaciones"
   }
 }

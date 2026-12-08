@@ -8,9 +8,11 @@
 #include <SDL3/SDL.h>
 #include <yyjson.h>
 
+#ifndef __APPLE__
 static bool overlay_input_self_test(void);
 static bool overlay_chrome_self_test(void);
 static bool ui_input_reset_self_test(void);
+#endif
 
 const char *test_mver_pointer_config(bool live2d) {
     const char *prefix = "{\"decoration\":{\"l2d_correct\":1.987,"
@@ -44,8 +46,10 @@ bool test_mver_pointer_fixture_assets(const char *standard,
 }
 
 bool test_mver_pointer_adapter(const char *adapter, bool expected_enabled) {
+#ifndef __APPLE__
     if (!overlay_input_self_test() || !overlay_chrome_self_test() ||
         !ui_input_reset_self_test()) return false;
+#endif
     char path[BONGO_CAT_PATH_CAP];
     bool files = bongo_cat_path_join(path, sizeof(path), adapter,
         "resources/mver-pointer/arm.png") && bongo_cat_path_is_file(path) &&
@@ -69,6 +73,7 @@ bool test_mver_pointer_adapter(const char *adapter, bool expected_enabled) {
         render.mouse_speed > 1.249f && render.mouse_speed < 1.251f;
 }
 
+#ifndef __APPLE__
 static bool overlay_input_self_test(void) {
     struct nk_context context = {0};
     struct nk_mouse_button *left =
@@ -123,3 +128,4 @@ static bool ui_input_reset_self_test(void) {
         !mouse->buttons[NK_BUTTON_RIGHT].clicked &&
         !ui.last_left_click_ns && !ui.double_click_down;
 }
+#endif

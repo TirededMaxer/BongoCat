@@ -25,16 +25,20 @@
           "randomExpression": "随机表情",
           "obsBackground": "纯色背景",
           "hideOnHover": "鼠标移入隐藏",
-          "maxFPS": "最大帧率"
+          "maxFPS": "最大帧率",
+          "secondsUnit": "秒",
+          "windowCorners": "窗口圆角",
+          "resetPosition": "复位"
         },
         "hints": {
-          "passThrough": "启用后，窗口不影响对其他应用程序的操作。",
+          "passThrough": "右键托盘图标也可关闭此功能",
           "alwaysOnTop": "启用后，窗口始终显示在其他应用程序上方。",
           "keepInScreen": "启用后，窗口会自动调整位置，防止超出屏幕边界。",
           "obsBackground": "窗口捕获黑屏？",
           "obsBackgroundHelp": "OBS：开启当前选项，使用 Windows 7 兼容捕获，并用色键滤镜移除背景。\n哔哩哔哩直播姬：无需开启当前选项，选择游戏进程捕获，并开启允许窗口透明。",
-          "windowSize": "将鼠标移至窗口边缘，或按住 Shift 并右键拖动，也可以调整窗口大小。",
-          "hideOnHover": "启用后，鼠标悬停窗口时自动隐藏。可设置延迟时间，0 表示立即隐藏。"
+          "windowSize": "[滚轮]调整大小 或 [按住右键]右拖放大、左拖缩小",
+          "hideOnHover": "启用后，鼠标悬停窗口时自动隐藏。可设置延迟时间，0 表示立即隐藏。",
+          "hoverRequires": "需要同时开启上面的[鼠标穿透]和[置顶]选项"
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "关于",
-        "labels": {
-          "aboutApp": "关于软件",
-          "appLog": "软件日志"
-        },
-        "hints": {
-          "copySuccess": "复制成功"
-        },
-        "buttons": {
-          "copy": "复制",
-          "viewLog": "查看日志"
-        }
+        "title": "关于"
       }
     }
   },
@@ -188,9 +181,9 @@
   },
   "native": {
     "multiplePets": "同时显示多个",
-    "multiplePetsLimit": "\u6700\u591a\u53ef\u540c\u65f6\u663e\u793a 8 \u4e2a\u684c\u5ba0",
-    "removeDesktopPet": "\u5173\u95ed\u6b64\u684c\u5ba0",
-    "modelLoadFailed": "\u6a21\u578b\u65e0\u6cd5\u663e\u793a",
+    "multiplePetsLimit": "最多可同时显示 8 个桌宠",
+    "removeDesktopPet": "关闭此桌宠",
+    "modelLoadFailed": "模型无法显示",
     "noBehaviors": "暂无可用项目",
     "preferencesWindowTitle": "BongoCat - Settings",
     "startup": {
@@ -199,29 +192,7 @@
       "diagnosticLog": "诊断日志："
     },
     "support": {
-      "title": "关于",
       "website": "官网: bongocat.pet",
-      "heroText": "感谢你的支持。每一次使用与分享，都让 BongoCat 继续成长。",
-      "version": "应用版本",
-      "checkUpdate": "检查更新",
-      "feedback": "反馈建议",
-      "openLogs": "打开日志",
-      "openLogsFailed": "无法打开日志文件夹",
-      "latest": "已是最新版本",
-      "checkingUpdate": "正在检查...",
-      "updateAvailable": "发现新版本：",
-      "updateFailed": "无法检查更新",
-      "downloadUpdate": "下载 v%s",
-      "openStore": "打开 Microsoft Store",
-      "viewReleases": "查看发布版本",
-      "openUpdateFailed": "无法打开更新页面",
-      "works": "更多作品",
-      "worksText": "来自 vladelaina 的其他作品，同样值得一试",
-      "refactorDeveloper": "将BongoCat用C语言重构的开发者，同时也是现任维护者",
-      "community": "社区",
-      "qqGroup": "QQ 群",
-      "coffee": "请开发者喝杯咖啡？",
-      "starOnGitHub": "喜欢就点颗星吧!",
       "by": "by "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "已选择",
     "import": "导入",
     "importing": "导入中...",
-    "builtIn": "内置"
+    "builtIn": "内置",
+    "noNotifications": "暂无通知"
   }
 }

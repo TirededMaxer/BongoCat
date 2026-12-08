@@ -45,11 +45,12 @@ if(BONGO_CAT_OPTIMIZE_RELEASE_SIZE)
     add_link_options($<$<CONFIG:Release>:/OPT:REF>
       $<$<CONFIG:Release>:/OPT:ICF>)
   elseif(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
-    add_compile_options($<$<CONFIG:Release>:-Os>
-      $<$<CONFIG:Release>:-ffunction-sections>
-      $<$<CONFIG:Release>:-fdata-sections>)
+    set(native_release "$<AND:$<CONFIG:Release>,$<NOT:$<COMPILE_LANGUAGE:Swift>>>")
+    add_compile_options($<${native_release}:-Os>
+      $<${native_release}:-ffunction-sections>
+      $<${native_release}:-fdata-sections>)
     if(APPLE)
-      add_link_options($<$<CONFIG:Release>:-Wl,-dead_strip>)
+      add_link_options($<$<CONFIG:Release>:LINKER:-dead_strip>)
     else()
       add_link_options($<$<CONFIG:Release>:-Wl,--gc-sections>
         $<$<CONFIG:Release>:-s>)

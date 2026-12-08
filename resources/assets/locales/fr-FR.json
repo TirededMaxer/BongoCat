@@ -25,16 +25,20 @@
           "randomExpression": "Expressions aléatoires",
           "obsBackground": "Arrière-plan uni",
           "hideOnHover": "Masquer au survol",
-          "maxFPS": "Fréquence d'images maximale"
+          "maxFPS": "Fréquence d'images maximale",
+          "secondsUnit": "s",
+          "windowCorners": "Coins arrondis",
+          "resetPosition": "Réinitialiser"
         },
         "hints": {
-          "passThrough": "Lorsque cette option est activée, les clics traversent la fenêtre sans l'affecter.",
+          "passThrough": "Désactivation possible aussi par clic droit sur l’icône de la zone de notification",
           "alwaysOnTop": "Lorsque cette option est activée, la fenêtre reste au-dessus des autres fenêtres.",
           "keepInScreen": "Lorsque cette option est activée, la fenêtre reste automatiquement dans les limites de l'écran.",
           "obsBackground": "La capture de fenêtre est noire ?",
           "obsBackgroundHelp": "OBS : activez cette option, utilisez la méthode compatible Windows 7 et supprimez le fond avec un filtre d'incrustation couleur.",
-          "windowSize": "Placez la souris sur le bord de la fenêtre, ou maintenez Maj et faites glisser avec le bouton droit pour redimensionner.",
-          "hideOnHover": "Lorsque cette option est activée, la fenêtre se masque au survol de la souris. Vous pouvez définir un délai ; 0 signifie immédiatement."
+          "windowSize": "Utilisez la [molette] pour redimensionner ou [maintenez le bouton droit enfoncé] et glissez à droite pour agrandir, à gauche pour réduire",
+          "hideOnHover": "Lorsque cette option est activée, la fenêtre se masque au survol de la souris. Vous pouvez définir un délai ; 0 signifie immédiatement.",
+          "hoverRequires": "Activez les options [Passage des clics] et [Toujours au premier plan] ci-dessus."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "À propos",
-        "labels": {
-          "aboutApp": "À propos de l'application",
-          "appLog": "Journaux de l'application"
-        },
-        "hints": {
-          "copySuccess": "Copié avec succès"
-        },
-        "buttons": {
-          "copy": "Copier",
-          "viewLog": "Voir les journaux"
-        }
+        "title": "À propos"
       }
     }
   },
@@ -188,7 +181,7 @@
   },
   "native": {
     "multiplePets": "Afficher plusieurs modèles",
-    "multiplePetsLimit": "Jusqu'\u00e0 8 mascottes peuvent \u00eatre affich\u00e9es \u00e0 la fois",
+    "multiplePetsLimit": "Jusqu'à 8 mascottes peuvent être affichées à la fois",
     "removeDesktopPet": "Fermer cette mascotte de bureau",
     "modelLoadFailed": "Impossible d'afficher ce modèle",
     "noBehaviors": "Aucun élément",
@@ -199,29 +192,7 @@
       "diagnosticLog": "Journal de diagnostic :"
     },
     "support": {
-      "title": "À propos",
       "website": "Site web: bongocat.pet",
-      "heroText": "Merci pour votre soutien. Chaque utilisation et chaque partage aide BongoCat à continuer de grandir.",
-      "version": "Version de l'application",
-      "checkUpdate": "Rechercher des mises à jour",
-      "feedback": "Commentaires",
-      "openLogs": "Ouvrir les journaux",
-      "openLogsFailed": "Impossible d'ouvrir le dossier des journaux",
-      "latest": "Déjà à jour",
-      "checkingUpdate": "Vérification...",
-      "updateAvailable": "Nouvelle version disponible :",
-      "updateFailed": "Impossible de vérifier les mises à jour",
-      "downloadUpdate": "Télécharger v%s",
-      "openStore": "Ouvrir Microsoft Store",
-      "viewReleases": "Voir les versions",
-      "openUpdateFailed": "Impossible d'ouvrir la page de mise à jour",
-      "works": "Plus d'applications",
-      "worksText": "D’autres créations de vladelaina à découvrir",
-      "refactorDeveloper": "Développeur qui a réécrit BongoCat en C et qui en est aussi le mainteneur actuel",
-      "community": "Communauté",
-      "qqGroup": "Groupe QQ",
-      "coffee": "Offrir un café au développeur ?",
-      "starOnGitHub": "Étoile GitHub!",
       "by": "par "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "Sélectionné",
     "import": "Importer",
     "importing": "Importation...",
-    "builtIn": "intégré"
+    "builtIn": "intégré",
+    "noNotifications": "Aucune notification"
   }
 }

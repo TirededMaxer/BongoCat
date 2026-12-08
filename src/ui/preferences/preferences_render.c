@@ -62,7 +62,7 @@ static bool draw_shell(BongoCatPreferences *value, struct nk_context *context,
         tr(value, "pages.preference.cat.title", "Preferences"),
         tr(value, "pages.preference.model.title", "Model"),
         tr(value, "pages.preference.shortcut.title", "Shortcuts"),
-        tr(value, "native.support.title", "Support the Developer")};
+        tr(value, "pages.preference.about.title", "About")};
     bool modal = bongo_cat_preferences_remove_dialog_active(value->app) ||
         bongo_cat_preferences_behavior_dialog_active(value);
     const bool native_chrome = bongo_cat_ui_native_chrome(); BongoCatUIPalette p = bongo_cat_ui_palette(dark);
@@ -80,7 +80,7 @@ static bool draw_shell(BongoCatPreferences *value, struct nk_context *context,
     if (nk_group_begin(context, "preferences-sidebar", NK_WINDOW_NO_SCROLLBAR)) {
     bongo_cat_ui_header(context, "BongoCat",
         value->ui.heading_font, value->logo_texture, &title_clicked, !modal, dark, native_chrome);
-    if (title_clicked && !SDL_OpenURL("https://bongocat.pet"))
+    if (title_clicked && !SDL_OpenURL("https://github.com/TirededMaxer/BongoCat"))
         SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Cannot open website: %s", SDL_GetError());
     bongo_cat_ui_set_icons(draw_icon, value);
     bongo_cat_ui_tabs(context, menus, menu_icons, 4, &value->page,
@@ -90,8 +90,6 @@ static bool draw_shell(BongoCatPreferences *value, struct nk_context *context,
         value->page_seen = true; value->last_page = value->page;
     } else if (value->last_page != value->page) {
         bool load_model_glyphs = value->page == 1 && !value->model_glyphs_loaded;
-        bongo_cat_preferences_page_cache_clear(value,
-            value->last_page, value->page);
         value->last_page = value->page;
         value->page_transition_ns = SDL_GetTicksNS();
         if (load_model_glyphs) {

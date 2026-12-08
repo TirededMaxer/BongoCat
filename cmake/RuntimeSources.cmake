@@ -6,7 +6,6 @@ set(BONGO_CAT_RUNTIME_INTERNAL_INCLUDE_DIRS
   "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/model/import/mver"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/model/import/nearby"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/shell"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/update"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/backend"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/preferences"
   "${CMAKE_CURRENT_SOURCE_DIR}/src/ui/rendering"
@@ -45,11 +44,6 @@ set(BONGO_CAT_RUNTIME_LIFECYCLE_SOURCES
   src/runtime/lifecycle/startup_arguments.c
   src/runtime/lifecycle/system_language.c
   src/runtime/lifecycle/storage_paths.c)
-
-set(BONGO_CAT_RUNTIME_UPDATE_SOURCES
-  src/runtime/update/update_channel.c
-  src/runtime/update/update_http.c
-  src/runtime/update/update_service.c)
 
 set(BONGO_CAT_RUNTIME_DIAGNOSTIC_SOURCES
   src/runtime/diagnostics/frame_audit.c
@@ -191,9 +185,6 @@ set(BONGO_CAT_UI_THEME_SOURCES
 set(BONGO_CAT_UI_PREFERENCES_SOURCES
   src/ui/preferences/preferences.c
   src/ui/preferences/preferences_about.c
-  src/ui/preferences/preferences_about_community.c
-  src/ui/preferences/preferences_about_footer.c
-  src/ui/preferences/preferences_about_page.c
   src/ui/preferences/preferences_assets.c
   src/ui/preferences/preferences_behavior_dialog.c
   src/ui/preferences/preferences_behavior_rename.c
@@ -242,6 +233,19 @@ set(BONGO_CAT_UI_PREFERENCES_SOURCES
   src/ui/preferences/preferences_widgets.c
   src/ui/preferences/preferences_widgets_compound.c)
 
+if(APPLE)
+  set(BONGO_CAT_UI_BACKEND_SOURCES "")
+  set(BONGO_CAT_UI_RENDERING_SOURCES "")
+  set(BONGO_CAT_UI_THEME_SOURCES "")
+  set(BONGO_CAT_UI_PREFERENCES_SOURCES
+    src/ui/preferences/preferences_import.c
+    src/ui/preferences/preferences_import_dialog.c
+    src/ui/preferences/preferences_import_worker.c
+    src/ui/preferences/preferences_import_progress.c
+    src/ui/preferences/preferences_model_import.c
+    src/ui/preferences/preferences_model_watch.c)
+endif()
+
 set(BONGO_CAT_RUNTIME_SOURCES
   src/core/app_state.c
   src/platform/common/memory.c
@@ -249,7 +253,6 @@ set(BONGO_CAT_RUNTIME_SOURCES
   ${BONGO_CAT_MEDIA_SOURCES}
   ${BONGO_CAT_RENDER_SOURCES}
   ${BONGO_CAT_RUNTIME_LIFECYCLE_SOURCES}
-  ${BONGO_CAT_RUNTIME_UPDATE_SOURCES}
   ${BONGO_CAT_RUNTIME_DIAGNOSTIC_SOURCES}
   ${BONGO_CAT_RUNTIME_INPUT_SOURCES}
   ${BONGO_CAT_RUNTIME_MODEL_SOURCES}

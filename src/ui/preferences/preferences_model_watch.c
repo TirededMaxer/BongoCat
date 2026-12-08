@@ -54,7 +54,7 @@ static ModelDirectorySnapshot directory_snapshot(const char *root) {
 void bongo_cat_preferences_model_watch(BongoCatPreferences *value,
     uint64_t now) {
     if (!value) return;
-    bool active = value->visible && value->page == 1 && value->window;
+    bool active = value->visible && value->page == 1;
     if (!active) {
         value->model_directory_watch_active = false;
         return;

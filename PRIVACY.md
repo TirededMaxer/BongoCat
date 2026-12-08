@@ -61,14 +61,6 @@ The following categories may be stored locally:
 BongoCat does not require a network connection for normal operation. Network
 access may occur in these cases:
 
-* **Update checking on Windows:** When an update check is initiated or
-  scheduled, BongoCat sends a basic HTTPS `GET` request to the GitHub Releases
-  API endpoint
-  `https://api.github.com/repos/vladelaina/BongoCat/releases/latest`.
-  The request retrieves release information and does not include personal
-  data. The user agent identifies the application as `BongoCat Update
-  Checker/1.0`. Automatic update checks are not currently available on macOS
-  or Linux.
 * **Opening external links:** If you choose a website or feedback link in the
   application, BongoCat asks your operating system to open that URL in your
   default browser. The browser and the destination website then apply their
@@ -92,8 +84,6 @@ Permissions used by BongoCat are limited to core features:
   models, and user-provided resources
 * **Keyboard, mouse, and gamepad access:** Detecting local input so the pet can
   react and follow the configured behavior
-* **Network access on Windows:** Checking GitHub for release information when
-  update checking is used
 * **Opening external URLs:** Only when you select a link in the application
 * **Startup integration:** Only when you enable a start-with-system option,
   where supported

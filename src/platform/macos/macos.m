@@ -15,6 +15,7 @@ static int instance_lock = -1;
 static BongoCatPlatform *active_platform;
 static NSObject *instance_observer;
 static bool instance_show_pending;
+static NSWindowCollectionBehavior original_pet_behavior;
 
 @interface BongoCatModalTarget : NSObject { BongoCatModalTick callback_; void *userdata_; }
 - (id)initWithCallback:(BongoCatModalTick)callback userdata:(void *)userdata;
@@ -81,6 +82,7 @@ BongoCatResult bongo_cat_platform_init(BongoCatPlatform *platform, SDL_Window *w
         return BONGO_CAT_ERROR_PLATFORM;
     }
     active_platform = platform;
+    original_pet_behavior = [native_window(platform) collectionBehavior];
     configure_capture_window(native_window(platform));
     BongoCatError input_error = {0};
     if (!bongo_cat_macos_input_start(platform, &input_error))
@@ -136,7 +138,19 @@ void bongo_cat_platform_relative_pointer_reset(BongoCatPlatform *platform) {
     (void)platform;
 }
 void bongo_cat_platform_set_always_on_top(BongoCatPlatform *platform, bool enabled) {
-    [native_window(platform) setLevel:enabled ? NSFloatingWindowLevel : NSNormalWindowLevel];
+    NSWindow *window = native_window(platform);
+    NSWindowCollectionBehavior behavior = original_pet_behavior;
+    if (enabled) {
+        behavior = NSWindowCollectionBehaviorCanJoinAllSpaces |
+            NSWindowCollectionBehaviorFullScreenAuxiliary;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 130000
+        if (@available(macOS 13.0, *))
+            behavior |= NSWindowCollectionBehaviorCanJoinAllApplications;
+#endif
+    }
+    [window setCollectionBehavior:behavior];
+    // CrossOver CS2 uses NSStatusWindowLevel + 1 while fullscreen.
+    [window setLevel:enabled ? NSStatusWindowLevel + 2 : NSNormalWindowLevel];
 }
 void bongo_cat_platform_raise_window(SDL_Window *window) {
     if (!window) return;

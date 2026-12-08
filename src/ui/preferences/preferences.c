@@ -26,17 +26,6 @@ void bongo_cat_preferences_apply_theme(BongoCatPreferences *value) {
     bongo_cat_ui_native_theme_apply(value->window, dark != 0);
 }
 
-void bongo_cat_preferences_page_cache_clear(BongoCatPreferences *value,
-    int previous_page, int next_page) {
-    if (!value || previous_page == next_page) return;
-    bool released = false;
-    if (previous_page == 3 && next_page != 3) {
-        bongo_cat_preferences_support_assets_clear(value);
-        released = true;
-    }
-    if (released) bongo_cat_memory_policy_ui_loaded();
-}
-
 BongoCatPreferences *bongo_cat_preferences_create(BongoCatApp *app) {
     if (!app) return NULL;
     BongoCatPreferences *value = calloc(1, sizeof(*value));

@@ -112,6 +112,7 @@ static void metadata_backfills_labels(void) {
     SDL_free(temporary);
 }
 
+#ifndef __APPLE__
 static bool range_has(const uint32_t *ranges, uint32_t rune) {
     for (size_t i = 0; ranges[i]; i += 2)
         if (rune >= ranges[i] && rune <= ranges[i + 1]) return true;
@@ -198,8 +199,9 @@ static void model_visual_curve(void) {
     CHECK(complete == 1.0f && !value.model_load_visual_active);
 }
 
+#endif
+
 int main(void) {
-    failures += test_preferences_text();
     CHECK(chord("[17,65]", true, "Control+A"));
     CHECK(chord("[0]", true, "Gamepad:South"));
     CHECK(chord("[15]", true, "Gamepad:Select"));
@@ -219,11 +221,14 @@ int main(void) {
     labels_from_shortcut_rows();
     metadata_backfills_labels();
     failures += test_mver_missing_motion_groups();
+#ifndef __APPLE__
+    failures += test_preferences_text();
     behavior_labels_add_font_glyphs();
     font_reload_defers_during_frame();
     model_change_reloads_glyphs_before_drawing();
     model_visual_expires_without_window();
     model_visual_curve();
+#endif
     failures += test_mver_nearby_identity();
     failures += test_mver_nearby_refresh();
     failures += test_mver_policy();

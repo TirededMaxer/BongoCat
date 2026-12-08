@@ -38,7 +38,16 @@ void bongo_cat_app_track_hover(BongoCatApp *app, double x, double y) {
 }
 
 void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
-    if (!app->settings.window.hide_on_hover || !app->hover_inside || app->hover_hidden ||
+    bool enabled = app->settings.window.hide_on_hover;
+#ifdef __APPLE__
+    enabled = enabled && app->settings.window.always_on_top && app->settings.window.pass_through;
+#endif
+    if (!enabled && app->hover_hidden) {
+        bongo_cat_platform_set_opacity(&app->platform, app->session.window.opacity_percent / 100.0f);
+        app->hover_hidden = false;
+        bongo_cat_window_sync_click_through(app);
+    }
+    if (!enabled || !app->hover_inside || app->hover_hidden ||
         !app->hover_deadline_ns || now < app->hover_deadline_ns) return;
     bongo_cat_platform_set_opacity(&app->platform, 0.0f);
     app->hover_hidden = true;

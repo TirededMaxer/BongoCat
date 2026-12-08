@@ -25,16 +25,20 @@
           "randomExpression": "Expressões Aleatórias",
           "obsBackground": "Fundo sólido",
           "hideOnHover": "Ocultar ao Passar o Mouse",
-          "maxFPS": "Taxa Máxima de Quadros"
+          "maxFPS": "Taxa Máxima de Quadros",
+          "secondsUnit": "s",
+          "windowCorners": "Cantos arredondados",
+          "resetPosition": "Redefinir"
         },
         "hints": {
-          "passThrough": "Quando ativado, a janela não afetará operações em outros aplicativos.",
+          "passThrough": "Também é possível desativar pelo clique direito no ícone da bandeja",
           "alwaysOnTop": "Quando ativado, a janela sempre ficará acima de outros aplicativos.",
           "keepInScreen": "Quando ativado, a janela permanece automaticamente dentro dos limites da tela.",
           "obsBackground": "A captura da janela está preta?",
           "obsBackgroundHelp": "OBS: ative esta opção, use o método compatível com o Windows 7 e remova o fundo com um filtro de chave de cor.",
-          "windowSize": "Mova o mouse para a borda da janela ou segure Shift e arraste com o botão direito para redimensionar.",
-          "hideOnHover": "Quando ativado, a janela se oculta automaticamente ao passar o mouse. Você pode definir um atraso; 0 significa ocultar imediatamente."
+          "windowSize": "Use a [roda do mouse] para ajustar o tamanho ou [mantenha o botão direito pressionado] e arraste para a direita para ampliar, para a esquerda para reduzir",
+          "hideOnHover": "Quando ativado, a janela se oculta automaticamente ao passar o mouse. Você pode definir um atraso; 0 significa ocultar imediatamente.",
+          "hoverRequires": "Ative as opções [Passagem de cliques] e [Sempre no Topo] acima."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "Sobre",
-        "labels": {
-          "aboutApp": "Sobre o Aplicativo",
-          "appLog": "Logs do Aplicativo"
-        },
-        "hints": {
-          "copySuccess": "Copiado com sucesso"
-        },
-        "buttons": {
-          "copy": "Copiar",
-          "viewLog": "Ver Logs"
-        }
+        "title": "Sobre"
       }
     }
   },
@@ -188,9 +181,9 @@
   },
   "native": {
     "multiplePets": "Exibir vários",
-    "multiplePetsLimit": "At\u00e9 8 mascotes podem ser exibidos ao mesmo tempo",
-    "removeDesktopPet": "Fechar este mascote da \u00e1rea de trabalho",
-    "modelLoadFailed": "N\u00e3o foi poss\u00edvel exibir este modelo",
+    "multiplePetsLimit": "Até 8 mascotes podem ser exibidos ao mesmo tempo",
+    "removeDesktopPet": "Fechar este mascote da área de trabalho",
+    "modelLoadFailed": "Não foi possível exibir este modelo",
     "noBehaviors": "Nenhum item",
     "preferencesWindowTitle": "BongoCat - Settings",
     "startup": {
@@ -199,29 +192,7 @@
       "diagnosticLog": "Log de diagnóstico:"
     },
     "support": {
-      "title": "Sobre",
       "website": "Site: bongocat.pet",
-      "heroText": "Obrigado pelo apoio. Cada uso e compartilhamento ajuda o BongoCat a continuar crescendo.",
-      "version": "Versão do aplicativo",
-      "checkUpdate": "Verificar atualizações",
-      "feedback": "Feedback",
-      "openLogs": "Abrir logs",
-      "openLogsFailed": "Não foi possível abrir a pasta de logs",
-      "latest": "Já está atualizado",
-      "checkingUpdate": "Verificando...",
-      "updateAvailable": "Nova versão disponível:",
-      "updateFailed": "Não foi possível verificar atualizações",
-      "downloadUpdate": "Baixar v%s",
-      "openStore": "Abrir Microsoft Store",
-      "viewReleases": "Ver versões",
-      "openUpdateFailed": "Não foi possível abrir a página de atualização",
-      "works": "Mais aplicativos",
-      "worksText": "Outras criações de vladelaina que valem a pena conhecer",
-      "refactorDeveloper": "Desenvolvedor que reescreveu o BongoCat em C e também é seu mantenedor atual",
-      "community": "Comunidade",
-      "qqGroup": "Grupo QQ",
-      "coffee": "Pagar um café para o desenvolvedor?",
-      "starOnGitHub": "Estrela GitHub!",
       "by": "por "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "Selecionado",
     "import": "Importar",
     "importing": "Importando...",
-    "builtIn": "integrado"
+    "builtIn": "integrado",
+    "noNotifications": "Nenhuma notificação"
   }
 }

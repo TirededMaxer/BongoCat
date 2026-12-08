@@ -256,9 +256,8 @@ pointer, key, and effect overlays before calling the platform presenter.
 Preview operations can request immediate renders, while capture renders may
 skip presentation. macOS and Linux swap the SDL OpenGL window directly.
 Windows swaps directly when layered presentation is inactive and otherwise
-reads back the frame for `UpdateLayeredWindow`. The preferences UI owns a
-separate SDL/OpenGL window and is rendered and presented independently from
-the pet window.
+reads back the frame for `UpdateLayeredWindow`. Preferences use a separate SwiftUI window on macOS and a separate
+SDL/OpenGL window on Windows and Linux.
 
 The C runtime calls the ABI declared in `include/bongo_cat/model.h`. The Live2D
 bridge and Cubism implementation live in `src/live2d` and use C++17 only when
@@ -328,9 +327,7 @@ flowchart TB
 No. BongoCat processes keyboard and mouse input locally to drive animations
 and shortcuts. It does not record or upload your keystrokes, mouse actions, or
 other interaction data. Configuration is stored locally as well, and the app
-contains no ads, analytics tools, or user-tracking code. When an update check
-is performed, it only requests public release metadata; it does not send input,
-configuration, or usage data.
+contains no ads, analytics tools, or user-tracking code.
 
 ### Linux Wayland Input
 

@@ -50,6 +50,8 @@ typedef struct BongoCatWindowPreferences {
     bool hide_on_hover;
     bool keep_in_screen;
     bool obs_background;
+    bool round_corners;
+    float corner_percent;
     bool random_expression;
     BongoCatObsBackgroundColor obs_background_color;
     float hide_delay_seconds;
@@ -125,8 +127,6 @@ typedef struct BongoCatSettings {
 typedef struct BongoCatSessionState {
     BongoCatWindowState window;
     char active_model_id[BONGO_CAT_ID_CAP];
-    int last_update_check_day;
-    char last_update_check_version[BONGO_CAT_UPDATE_VERSION_CAP];
     char additional_model_ids[BONGO_CAT_ADDITIONAL_MODEL_CAP][BONGO_CAT_ID_CAP];
     size_t additional_model_count;
     BongoCatActiveBehavior active_behaviors[BONGO_CAT_BEHAVIOR_BINDING_CAP];

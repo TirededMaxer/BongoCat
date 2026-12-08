@@ -72,4 +72,8 @@ void bongo_cat_preferences_import_dialog_release(
     BongoCatImportDialog *dialog);
 int SDLCALL bongo_cat_preferences_import_worker(void *userdata);
 
+#ifdef __APPLE__
+bool bongo_cat_macos_import_folders(BongoCatImportDialog *dialog, BongoCatApp *app, const char *const *paths);
+#endif
+
 #endif

@@ -1,0 +1,161 @@
+import AppKit
+import SwiftUI
+
+final class SettingsStore: ObservableObject {
+    let backend: BCSettingsBackend
+    @Published private(set) var options = [String: NSNumber]()
+    @Published private(set) var models = [SettingsModel]()
+    @Published private(set) var behaviors = [SettingsBehavior]()
+    @Published private(set) var shortcuts = [String: String]()
+    @Published var page = 0
+    @Published var notices = [String]()
+    @Published var unread = false
+    @Published var progress: Float?
+    @Published var recording: String?
+    var primary = ""
+    var logo: NSImage?
+    var icons = [NSImage]()
+    private var monitor: Any?
+
+    init(_ backend: BCSettingsBackend) {
+        self.backend = backend
+        let snapshot = backend.snapshot()
+        update(snapshot)
+        let assets = snapshot["assets"] as? String ?? ""
+        let root = URL(fileURLWithPath: assets)
+        logo = NSImage(contentsOf: root.appendingPathComponent("bongocat.png"))
+        if let atlas = NSImage(contentsOf: root.appendingPathComponent("ui-symbols@4x.png")),
+           let cg = atlas.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            let side = cg.height
+            for i in 0..<(cg.width / side) {
+                if let cell = cg.cropping(to: CGRect(x: i * side, y: 0, width: side, height: side)) {
+                    icons.append(NSImage(cgImage: cell, size: NSSize(width: 24, height: 24)))
+                }
+            }
+        }
+    }
+    func refresh() {
+        update(backend.snapshot())
+    }
+    private func update(_ snapshot: [String: Any]) {
+        primary = snapshot["primary"] as? String ?? ""
+        options = snapshot["options"] as? [String: NSNumber] ?? [:]
+        models = (snapshot["models"] as? [[String: Any]] ?? []).compactMap(SettingsModel.init)
+        behaviors = (snapshot["behaviors"] as? [[String: Any]] ?? []).compactMap(SettingsBehavior.init)
+        shortcuts = snapshot["shortcuts"] as? [String: String] ?? [:]
+    }
+    func t(_ key: String, _ fallback: String) -> String { backend.text(key, fallback) }
+    func number(_ key: String) -> Double { options[key]?.doubleValue ?? 0 }
+    func flag(_ key: String) -> Bool { options[key]?.boolValue ?? false }
+    func set(_ key: String, _ value: Double) { action("option", key, String(value)) }
+    func action(_ action: String, _ target: String = "", _ value: String = "") {
+        if let error = backend.apply(action, target, value) { notify(error) }
+        if action != "close" { refresh() }
+    }
+    func importFolders(_ urls: [URL]) {
+        if let error = backend.importFolders(urls) { notify(error) }
+        refresh()
+    }
+    func chooseFolders() {
+        guard let window = NSApp.keyWindow else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.beginSheetModal(for: window) { [weak self] result in
+            if result == .OK { self?.importFolders(panel.urls) }
+        }
+    }
+    func notify(_ message: String) {
+        notices = Array(([message] + notices).prefix(20))
+        unread = true
+    }
+    func stopRecording() {
+        if let monitor = monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        if recording != nil { _ = backend.apply("record", "", "0") }
+        recording = nil
+    }
+    func record(_ target: String, behavior: Bool) {
+        stopRecording()
+        recording = target
+        _ = backend.apply("record", "", "1")
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self = self else { return event }
+            if event.isARepeat { return nil }
+            if event.keyCode == 53 { self.stopRecording(); return nil }
+            if event.keyCode == 51 || event.keyCode == 117 {
+                self.action(behavior ? "behaviorKey" : "shortcut", target, "")
+                self.stopRecording()
+                return nil
+            }
+            guard let key = self.backend.keyName(event.keyCode) else { return nil }
+            let modifiers: [(NSEvent.ModifierFlags, String)] = [
+                (.control, "Control"), (.shift, "Shift"), (.option, "Alt"), (.command, "Meta")]
+            let chord = (modifiers.compactMap { event.modifierFlags.contains($0.0) ? $0.1 : nil } + [key]).joined(separator: "+")
+            self.action(behavior ? "behaviorKey" : "shortcut", target, chord)
+            self.stopRecording()
+            return nil
+        }
+    }
+}
+
+private final class SettingsController: NSObject, NSWindowDelegate {
+    let store: SettingsStore
+    var window: NSWindow?
+    init(backend: BCSettingsBackend) { store = SettingsStore(backend) }
+    func show(page: Int) {
+        if window == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 876, height: 650),
+                styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
+                backing: .buffered, defer: false)
+            w.titleVisibility = .hidden
+            w.titlebarAppearsTransparent = true
+            w.isMovableByWindowBackground = true
+            w.minSize = NSSize(width: 640, height: 440)
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                w.standardWindowButton(button)?.isHidden = true
+            }
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            w.contentView = NSHostingView(rootView: SettingsView(store: store))
+            w.center()
+            w.setFrameAutosaveName("BongoCat.SwiftUI.Settings")
+            window = w
+        }
+        store.page = min(3, max(0, page))
+        store.refresh()
+        window?.title = store.t("native.preferencesWindowTitle", "BongoCat – Settings")
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+    func windowShouldClose(_ sender: NSWindow) -> Bool { store.action("close"); return false }
+    func windowDidResignKey(_ notification: Notification) { store.stopRecording() }
+    func hide() {
+        store.stopRecording()
+        if let sheet = window?.attachedSheet { window?.endSheet(sheet) }
+        window?.orderOut(nil)
+    }
+}
+
+private func controller(_ pointer: UnsafeMutableRawPointer) -> SettingsController {
+    Unmanaged<SettingsController>.fromOpaque(pointer).takeUnretainedValue()
+}
+@_cdecl("bc_settings_create") func createSettings(_ backend: UnsafeMutableRawPointer) -> UnsafeMutableRawPointer {
+    let object = Unmanaged<BCSettingsBackend>.fromOpaque(backend).takeUnretainedValue()
+    return Unmanaged.passRetained(SettingsController(backend: object)).toOpaque()
+}
+@_cdecl("bc_settings_show") func showSettings(_ p: UnsafeMutableRawPointer, _ page: Int32) { controller(p).show(page: Int(page)) }
+@_cdecl("bc_settings_hide") func hideSettings(_ p: UnsafeMutableRawPointer) { controller(p).hide() }
+@_cdecl("bc_settings_refresh") func refreshSettings(_ p: UnsafeMutableRawPointer) { controller(p).store.refresh() }
+@_cdecl("bc_settings_progress") func progressSettings(_ p: UnsafeMutableRawPointer, _ value: Float) { controller(p).store.progress = value }
+@_cdecl("bc_settings_notice") func noticeSettings(_ p: UnsafeMutableRawPointer, _ message: UnsafePointer<CChar>) {
+    controller(p).store.notify(String(cString: message))
+}
+@_cdecl("bc_settings_release") func releaseSettings(_ p: UnsafeMutableRawPointer) {
+    let object = Unmanaged<SettingsController>.fromOpaque(p).takeRetainedValue()
+    object.hide()
+    object.window?.delegate = nil
+    object.window?.close()
+    object.store.backend.context = nil
+}

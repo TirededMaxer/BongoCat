@@ -87,6 +87,9 @@ BongoCatResult bongo_cat_window_create(BongoCatApp *app, BongoCatError *error) {
 }
 
 void bongo_cat_window_apply(BongoCatApp *app) {
+#ifdef __APPLE__
+    bongo_cat_macos_apply_corners(app);
+#endif
     BongoCatWindowPreferences *preferences = &app->settings.window;
     BongoCatWindowState *state = &app->session.window;
     bongo_cat_platform_set_opacity(&app->platform,
@@ -142,6 +145,9 @@ bool bongo_cat_window_event(BongoCatApp *app, const SDL_Event *event) {
         bongo_cat_window_drag_end(app);
     }
     if (event->type == SDL_EVENT_WINDOW_RESIZED) {
+#ifdef __APPLE__
+        bongo_cat_macos_apply_corners(app);
+#endif
         app->session.window.width = event->window.data1;
         app->session.window.height = event->window.data2;
         bongo_cat_window_content_size(app, event->window.data1,

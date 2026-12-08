@@ -16,7 +16,6 @@ typedef struct BongoCatPreferences BongoCatPreferences;
 typedef struct BongoCatI18n BongoCatI18n;
 typedef struct BongoCatMultiPetRuntime BongoCatMultiPetRuntime;
 typedef struct BongoCatModelRefresh BongoCatModelRefresh;
-typedef struct BongoCatUpdateService BongoCatUpdateService;
 
 #define BONGO_CAT_MODEL_COVER_PENDING_CAP 8
 
@@ -46,7 +45,6 @@ typedef struct BongoCatApp {
     BongoCatPreferences *preferences;
     BongoCatMultiPetRuntime *multi_pet;
     BongoCatModelRefresh *model_refresh;
-    BongoCatUpdateService *update;
     SDL_Window *window;
     void *gl_context;
     char settings_path[BONGO_CAT_PATH_CAP];

@@ -22,6 +22,8 @@ static bool write_model(yyjson_mut_doc *doc, yyjson_mut_val *object,
 static bool write_window(yyjson_mut_doc *doc, yyjson_mut_val *object,
     const BongoCatWindowPreferences *value) {
     return object &&
+        yyjson_mut_obj_add_bool(doc, object, "roundCorners", value->round_corners) &&
+        yyjson_mut_obj_add_real(doc, object, "cornerPercent", value->corner_percent) &&
         yyjson_mut_obj_add_bool(doc, object, "clickThrough",
             value->pass_through) &&
         yyjson_mut_obj_add_bool(doc, object, "alwaysOnTop",

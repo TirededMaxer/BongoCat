@@ -114,6 +114,14 @@ static bool start_job(BongoCatImportDialog *dialog, BongoCatApp *app,
     SDL_UnlockMutex(dialog->mutex);
     return dialog->worker != NULL;
 }
+#ifdef __APPLE__
+bool bongo_cat_macos_import_folders(BongoCatImportDialog *dialog, BongoCatApp *app, const char *const *paths) {
+    BongoCatImportJob *job = copy_job(paths);
+    if (job && start_job(dialog, app, SDL_GetWindowID(app->window), job)) return true;
+    bongo_cat_preferences_import_job_free(job);
+    return false;
+}
+#endif
 static void SDLCALL import_callback(void *userdata, const char *const *files,
     int filter) {
     (void)filter;

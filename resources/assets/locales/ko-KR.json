@@ -25,16 +25,20 @@
           "randomExpression": "무작위 표정",
           "obsBackground": "단색 배경",
           "hideOnHover": "마우스를 올리면 숨기기",
-          "maxFPS": "최대 프레임 속도"
+          "maxFPS": "최대 프레임 속도",
+          "secondsUnit": "초",
+          "windowCorners": "창 모서리 둥글기",
+          "resetPosition": "초기화"
         },
         "hints": {
-          "passThrough": "활성화하면 클릭이 창에 영향을 주지 않고 뒤로 통과합니다.",
+          "passThrough": "트레이 아이콘을 우클릭해서도 끌 수 있습니다",
           "alwaysOnTop": "활성화하면 창이 다른 모든 창 위에 유지됩니다.",
           "keepInScreen": "활성화하면 창이 자동으로 화면 경계 안에 유지됩니다.",
           "obsBackground": "창 캡처가 검은 화면인가요?",
           "obsBackgroundHelp": "OBS: 이 옵션을 켜고 Windows 7 호환 방식으로 캡처한 뒤 색상 키 필터로 배경을 제거하세요.",
-          "windowSize": "마우스를 창 가장자리로 이동하거나 Shift를 누른 채 오른쪽 버튼으로 끌어 크기를 조절합니다.",
-          "hideOnHover": "활성화하면 마우스를 올렸을 때 창이 자동으로 숨겨집니다. 지연 시간을 설정할 수 있으며 0은 즉시 숨김입니다."
+          "windowSize": "[휠]로 크기를 조절하거나 [오른쪽 버튼을 누른 채] 오른쪽으로 드래그하면 확대, 왼쪽으로 드래그하면 축소",
+          "hideOnHover": "활성화하면 마우스를 올렸을 때 창이 자동으로 숨겨집니다. 지연 시간을 설정할 수 있으며 0은 즉시 숨김입니다.",
+          "hoverRequires": "위에 있는 [클릭 통과]와 [항상 위에 표시]를 모두 켜야 합니다."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "정보",
-        "labels": {
-          "aboutApp": "앱 정보",
-          "appLog": "앱 로그"
-        },
-        "hints": {
-          "copySuccess": "복사 완료"
-        },
-        "buttons": {
-          "copy": "복사",
-          "viewLog": "로그 보기"
-        }
+        "title": "정보"
       }
     }
   },
@@ -188,8 +181,8 @@
   },
   "native": {
     "multiplePets": "여러 개 동시에 표시",
-    "multiplePetsLimit": "\ub370\uc2a4\ud06c\ud1b1 \ud3ab\uc740 \ud55c \ubc88\uc5d0 \ucd5c\ub300 8\uac1c\uae4c\uc9c0 \ud45c\uc2dc\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4",
-    "removeDesktopPet": "\uc774 \ub370\uc2a4\ud06c\ud1b1 \ud3ab \ub2eb\uae30",
+    "multiplePetsLimit": "데스크톱 펫은 한 번에 최대 8개까지 표시할 수 있습니다",
+    "removeDesktopPet": "이 데스크톱 펫 닫기",
     "modelLoadFailed": "이 모델을 표시할 수 없습니다",
     "noBehaviors": "항목 없음",
     "preferencesWindowTitle": "BongoCat - Settings",
@@ -199,29 +192,7 @@
       "diagnosticLog": "진단 로그:"
     },
     "support": {
-      "title": "정보",
       "website": "공식 웹사이트: bongocat.pet",
-      "heroText": "지원해 주셔서 감사합니다. 사용할 때마다, 공유할 때마다 BongoCat이 계속 성장하는 데 도움이 됩니다.",
-      "version": "앱 버전",
-      "checkUpdate": "업데이트 확인",
-      "feedback": "피드백",
-      "openLogs": "로그 열기",
-      "openLogsFailed": "로그 폴더를 열 수 없습니다",
-      "latest": "최신 버전입니다",
-      "checkingUpdate": "확인 중...",
-      "updateAvailable": "새 버전 사용 가능:",
-      "updateFailed": "업데이트를 확인할 수 없습니다",
-      "downloadUpdate": "v%s 다운로드",
-      "openStore": "Microsoft Store 열기",
-      "viewReleases": "릴리스 보기",
-      "openUpdateFailed": "업데이트 페이지를 열 수 없습니다",
-      "works": "더 많은 앱",
-      "worksText": "vladelaina의 다른 작품도 만나보세요",
-      "refactorDeveloper": "BongoCat을 C 언어로 재작성한 개발자이자 현재 유지보수 담당자",
-      "community": "커뮤니티",
-      "qqGroup": "QQ 그룹",
-      "coffee": "개발자에게 커피 한 잔을 선물할까요?",
-      "starOnGitHub": "GitHub 스타!",
       "by": "제작: "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "선택됨",
     "import": "가져오기",
     "importing": "가져오는 중...",
-    "builtIn": "내장"
+    "builtIn": "내장",
+    "noNotifications": "알림 없음"
   }
 }

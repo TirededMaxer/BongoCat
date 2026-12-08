@@ -3,7 +3,6 @@
 
 #include "bongo_cat/app.h"
 #include "bongo_cat/memory_policy.h"
-#include "update_service.h"
 #include <SDL3/SDL.h>
 
 BongoCatResult bongo_cat_window_create(BongoCatApp *app, BongoCatError *error);
@@ -36,6 +35,9 @@ void bongo_cat_startup_failure(BongoCatApp *app, const BongoCatError *error);
 void bongo_cat_startup_ci_failure(BongoCatApp *app, const BongoCatError *error);
 void bongo_cat_window_destroy(BongoCatApp *app);
 void bongo_cat_window_apply(BongoCatApp *app);
+#ifdef __APPLE__
+void bongo_cat_macos_apply_corners(BongoCatApp *app);
+#endif
 bool bongo_cat_window_event(BongoCatApp *app, const SDL_Event *event);
 bool bongo_cat_window_visible_at_pointer(BongoCatApp *app, float x, float y);
 void bongo_cat_window_capture_pointer_hit(BongoCatApp *app);

@@ -97,9 +97,11 @@ bool bongo_cat_preferences_import_progress_event(
         bool restored = bongo_cat_settings_restore_model_package(
             &app->settings, progress->package_id);
         if (restored) progress->job->restored_count++;
+#ifndef __APPLE__
         if (progress->installed_count || restored)
             bongo_cat_preferences_model_glyphs_note(app->preferences,
                 progress->package_id);
+#endif
         if (progress->installed_count || restored) {
             if (progress->package_index < BONGO_CAT_MODEL_CAP)
                 progress->job->package_refresh_requested[

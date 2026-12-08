@@ -193,6 +193,7 @@ void bongo_cat_settings_defaults(BongoCatSettings *config) {
     config->model.max_fps = BONGO_CAT_DEFAULT_MAX_FPS;
     config->window.always_on_top = true;
     config->window.keep_in_screen = false;
+    config->window.corner_percent = 2.0f;
     config->window.obs_background_color = BONGO_CAT_OBS_BACKGROUND_GREEN;
     config->window.random_expression_interval_seconds =
         BONGO_CAT_DEFAULT_RANDOM_EXPRESSION_SECONDS;
@@ -206,6 +207,7 @@ void bongo_cat_settings_validate(BongoCatSettings *config) {
     if (!config) return;
     if (config->model.max_fps < 1) config->model.max_fps = 1;
     if (config->model.max_fps > 240) config->model.max_fps = 240;
+    config->window.corner_percent = clampf_or(config->window.corner_percent, 0, 50, 2);
     config->window.hide_delay_seconds = clampf_or(
         config->window.hide_delay_seconds, 0.0f, 60.0f, 0.0f);
     config->window.random_expression_interval_seconds = clampf_or(

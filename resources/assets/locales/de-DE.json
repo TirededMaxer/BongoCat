@@ -25,16 +25,20 @@
           "randomExpression": "Zufällige Ausdrücke",
           "obsBackground": "Einfarbiger Hintergrund",
           "hideOnHover": "Beim Darüberfahren ausblenden",
-          "maxFPS": "Maximale Bildrate"
+          "maxFPS": "Maximale Bildrate",
+          "secondsUnit": "s",
+          "windowCorners": "Fensterrundung",
+          "resetPosition": "Zurücksetzen"
         },
         "hints": {
-          "passThrough": "Wenn aktiviert, gehen Klicks durch das Fenster hindurch, ohne es zu beeinflussen.",
+          "passThrough": "Auch per Rechtsklick auf das Symbol im Infobereich deaktivierbar",
           "alwaysOnTop": "Wenn aktiviert, bleibt das Fenster über allen anderen Fenstern.",
           "keepInScreen": "Wenn aktiviert, bleibt das Fenster automatisch innerhalb der Bildschirmgrenzen.",
           "obsBackground": "Fensteraufnahme schwarz?",
           "obsBackgroundHelp": "OBS: Diese Option aktivieren, die Windows-7-Kompatibilitätsmethode verwenden und den Hintergrund mit einem Farbschlüssel-Filter entfernen.",
-          "windowSize": "Bewegen Sie die Maus an den Fensterrand oder halten Sie Umschalt gedrückt und ziehen Sie mit der rechten Maustaste.",
-          "hideOnHover": "Wenn aktiviert, wird das Fenster beim Darüberfahren mit der Maus automatisch ausgeblendet. Die Verzögerung 0 blendet es sofort aus."
+          "windowSize": "Mit dem [Mausrad] die Größe ändern oder die [rechte Maustaste gedrückt halten]: nach rechts ziehen zum Vergrößern, nach links zum Verkleinern",
+          "hideOnHover": "Wenn aktiviert, wird das Fenster beim Darüberfahren mit der Maus automatisch ausgeblendet. Die Verzögerung 0 blendet es sofort aus.",
+          "hoverRequires": "Die obigen Optionen [Klickdurchlässigkeit] und [Immer im Vordergrund] müssen aktiviert sein."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "Info",
-        "labels": {
-          "aboutApp": "Über die Anwendung",
-          "appLog": "Anwendungsprotokolle"
-        },
-        "hints": {
-          "copySuccess": "Erfolgreich kopiert"
-        },
-        "buttons": {
-          "copy": "Kopieren",
-          "viewLog": "Protokolle anzeigen"
-        }
+        "title": "Info"
       }
     }
   },
@@ -188,8 +181,8 @@
   },
   "native": {
     "multiplePets": "Mehrere gleichzeitig anzeigen",
-    "multiplePetsLimit": "Bis zu 8 Desktop-Begleiter k\u00f6nnen gleichzeitig angezeigt werden",
-    "removeDesktopPet": "Diesen Desktop-Begleiter schlie\u00dfen",
+    "multiplePetsLimit": "Bis zu 8 Desktop-Begleiter können gleichzeitig angezeigt werden",
+    "removeDesktopPet": "Diesen Desktop-Begleiter schließen",
     "modelLoadFailed": "Dieses Modell kann nicht angezeigt werden",
     "noBehaviors": "Keine Einträge",
     "preferencesWindowTitle": "BongoCat - Settings",
@@ -199,29 +192,7 @@
       "diagnosticLog": "Diagnoseprotokoll:"
     },
     "support": {
-      "title": "Info",
       "website": "Website: bongocat.pet",
-      "heroText": "Vielen Dank für Ihre Unterstützung. Jede Nutzung und Weitergabe hilft BongoCat, weiter zu wachsen.",
-      "version": "Anwendungsversion",
-      "checkUpdate": "Nach Updates suchen",
-      "feedback": "Feedback",
-      "openLogs": "Protokolle öffnen",
-      "openLogsFailed": "Protokollordner konnte nicht geöffnet werden",
-      "latest": "Bereits aktuell",
-      "checkingUpdate": "Wird geprüft...",
-      "updateAvailable": "Neue Version verfügbar:",
-      "updateFailed": "Updates konnten nicht geprüft werden",
-      "downloadUpdate": "Version v%s herunterladen",
-      "openStore": "Microsoft Store öffnen",
-      "viewReleases": "Versionen anzeigen",
-      "openUpdateFailed": "Die Update-Seite konnte nicht geöffnet werden",
-      "works": "Weitere Anwendungen",
-      "worksText": "Weitere Werke von vladelaina, die einen Blick wert sind",
-      "refactorDeveloper": "Entwickler, der BongoCat in C neu geschrieben hat und zugleich aktueller Maintainer ist",
-      "community": "Community",
-      "qqGroup": "QQ-Gruppe",
-      "coffee": "Dem Entwickler einen Kaffee spendieren?",
-      "starOnGitHub": "GitHub-Stern!",
       "by": "von "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "Ausgewählt",
     "import": "Importieren",
     "importing": "Wird importiert...",
-    "builtIn": "integriert"
+    "builtIn": "integriert",
+    "noNotifications": "Keine Mitteilungen"
   }
 }

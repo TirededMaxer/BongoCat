@@ -25,16 +25,20 @@
           "randomExpression": "Random Expressions",
           "obsBackground": "Solid Background",
           "hideOnHover": "Hide on Hover",
-          "maxFPS": "Max Frame Rate"
+          "maxFPS": "Max Frame Rate",
+          "secondsUnit": "s",
+          "windowCorners": "Window Corners",
+          "resetPosition": "Reset"
         },
         "hints": {
-          "passThrough": "When enabled, clicks pass through the window without affecting it.",
+          "passThrough": "You can also turn this off by right-clicking the tray icon",
           "alwaysOnTop": "When enabled, the window stays above all other windows.",
           "keepInScreen": "When enabled, the window automatically stays within the screen boundaries.",
           "obsBackground": "Window capture is black?",
           "obsBackgroundHelp": "OBS: enable this option, use the Windows 7 compatibility method, and remove the background with a color key filter.",
-          "windowSize": "Move mouse to window edge, or hold Shift and right-drag to resize.",
-          "hideOnHover": "When enabled, the window hides automatically on mouse hover. You can set a delay; 0 means hide immediately."
+          "windowSize": "[Scroll] to resize or [hold the right mouse button] and drag right to enlarge, left to shrink",
+          "hideOnHover": "When enabled, the window hides automatically on mouse hover. You can set a delay; 0 means hide immediately.",
+          "hoverRequires": "Requires both [Pass Through] and [Always on Top] above to be enabled."
         }
       },
       "general": {
@@ -135,18 +139,7 @@
         }
       },
       "about": {
-        "title": "About",
-        "labels": {
-          "aboutApp": "About App",
-          "appLog": "App Logs"
-        },
-        "hints": {
-          "copySuccess": "Copied Successfully"
-        },
-        "buttons": {
-          "copy": "Copy",
-          "viewLog": "View Logs"
-        }
+        "title": "About"
       }
     }
   },
@@ -199,29 +192,7 @@
       "diagnosticLog": "Diagnostic log:"
     },
     "support": {
-      "title": "About",
       "website": "Website: bongocat.pet",
-      "heroText": "Thank you for your support. Every use and share helps BongoCat continue to grow.",
-      "version": "App version",
-      "checkUpdate": "Check for updates",
-      "feedback": "Feedback",
-      "openLogs": "Open logs",
-      "openLogsFailed": "Unable to open logs folder",
-      "latest": "Already up to date",
-      "checkingUpdate": "Checking...",
-      "updateAvailable": "New version available:",
-      "updateFailed": "Unable to check for updates",
-      "downloadUpdate": "Download v%s",
-      "openStore": "Open Microsoft Store",
-      "viewReleases": "View releases",
-      "openUpdateFailed": "Unable to open the update page",
-      "works": "More apps",
-      "worksText": "More from vladelaina, well worth a try",
-      "refactorDeveloper": "Developer who rewrote BongoCat in C and is also its current maintainer",
-      "community": "Community",
-      "qqGroup": "QQ Group",
-      "coffee": "Buy the developer a coffee?",
-      "starOnGitHub": "Star on GitHub!",
       "by": "by "
     },
     "shortcut": {
@@ -241,6 +212,7 @@
     "selected": "Selected",
     "import": "Import",
     "importing": "Importing...",
-    "builtIn": "built-in"
+    "builtIn": "built-in",
+    "noNotifications": "No notifications"
   }
 }

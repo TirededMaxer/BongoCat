@@ -8,7 +8,6 @@ if(BUILD_TESTING)
     tests/core/test_models.c
     tests/core/test_mver_pointer.c
     tests/core/test_shortcut.c
-    tests/core/test_update.c
     src/platform/windows/windows_keys.c)
   target_link_libraries(bongo_cat_core_tests PRIVATE
     bongo_cat_core bongo_cat_warnings $<$<PLATFORM_ID:Windows>:user32>)
@@ -51,12 +50,14 @@ if(BUILD_TESTING)
     tests/model_import/test_mver_container.c
     tests/model_import/test_mver_missing_motion.c
     tests/model_import/test_mver_pointer_import.c
-    tests/ui/test_preferences_text.c
     tests/model_import/test_mver_nearby_identity.c
     tests/model_import/test_mver_policy.c
     tests/model_import/test_model_import_identity.c
     tests/model_import/test_slim_package.c
     tests/model_import/test_mver_support.c)
+  if(NOT APPLE)
+    list(APPEND BONGO_CAT_MVER_IMPORT_TEST_SOURCES tests/ui/test_preferences_text.c)
+  endif()
   add_executable(bongo_cat_mver_import_tests
     ${BONGO_CAT_MVER_IMPORT_TEST_SOURCES})
   target_include_directories(bongo_cat_mver_import_tests PRIVATE
