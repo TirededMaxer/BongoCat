@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Apple Silicon runner image
+        description: Runner for the arm64 build (Intel cross-compiles)
         type: choice
-        options: [macos-15, macos-26]
+        options: [macos-15, macos-26, macos-15-intel]
         default: macos-26
 
 permissions:
@@ -34,18 +34,23 @@ jobs:
       - name: Restore verified Live2D SDK and GLEW
         shell: pwsh
         run: ./.github/scripts/restore-cubism-sdk.ps1
-      - name: Configure native release
+      - name: Configure release
         run: |
-          cmake -S . -B build -G Ninja \
+          cross=()
+          if [[ "$(uname -m)" != "${{ matrix.arch }}" ]]; then
+            cross=(-DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=arm64
+                   -DCMAKE_Swift_COMPILER_TARGET=arm64-apple-macos11.0)
+          fi
+          cmake -S . -B build -G Ninja "${cross[@]}" \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DBONGO_CAT_REQUIRE_CUBISM=ON
-      - name: Build and test
+      - name: Build
+        run: cmake --build build --parallel 3
+      - name: Test natively
+        if: matrix.arch == 'x86_64' || matrix.os != 'macos-15-intel'
+        run: ctest --test-dir build --output-on-failure
+      - name: Sign and package
         run: |
-          cmake --build build --parallel 3
-          ctest --test-dir build --output-on-failure
-      - name: Stage tested architecture
-        run: |
-          test "$(uname -m)" = "${{ matrix.arch }}"
           cmake --install build --prefix "$RUNNER_TEMP/stage"
           app="$RUNNER_TEMP/stage/BongoCat.app"
           test "$(lipo -archs "$app/Contents/MacOS/BongoCat")" = "${{ matrix.arch }}"
