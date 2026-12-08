@@ -3,18 +3,24 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Apple Silicon runner image
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-test-app-${{ github.ref }}
+  group: macos-test-app-${{ github.ref }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: true
 
 jobs:
   package:
     if: github.repository == 'TirededMaxer/BongoCat'
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
       - name: Restore verified Live2D SDK and GLEW
