@@ -5,7 +5,8 @@
 static bool set_gl_attributes(int samples) {
     SDL_GL_ResetAttributes();
 #ifdef __APPLE__
-    const int major = 4, minor = 1, profile = SDL_GL_CONTEXT_PROFILE_CORE;
+    /* Cubism uses GLSL 1.20 and client-side vertex and index arrays. */
+    const int major = 2, minor = 1, profile = 0;
 #elif defined(BONGO_CAT_HAS_CUBISM)
     const int major = 3, minor = 3, profile = SDL_GL_CONTEXT_PROFILE_COMPATIBILITY;
 #else

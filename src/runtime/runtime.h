@@ -36,6 +36,7 @@ void bongo_cat_startup_ci_failure(BongoCatApp *app, const BongoCatError *error);
 void bongo_cat_window_destroy(BongoCatApp *app);
 void bongo_cat_window_apply(BongoCatApp *app);
 #ifdef __APPLE__
+const char *bongo_cat_macos_nearby_root(void);
 void bongo_cat_macos_apply_corners(BongoCatApp *app);
 #endif
 bool bongo_cat_window_event(BongoCatApp *app, const SDL_Event *event);

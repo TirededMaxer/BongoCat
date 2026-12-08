@@ -1,6 +1,6 @@
 #include "bongo_cat/file.h"
 #include "bongo_cat/model.h"
-#if defined(CSM_TARGET_WIN_GL) || defined(CSM_TARGET_LINUX_GL)
+#if defined(CSM_TARGET_WIN_GL) || defined(CSM_TARGET_LINUX_GL) || defined(CSM_TARGET_MAC_GL)
 #include <GL/glew.h>
 #endif
 #include "cubism_runtime.hpp"
@@ -76,7 +76,7 @@ void release_file(Csm::csmByte *bytes) { std::free(bytes); }
 
 bool start_framework(BongoCatError *error) {
     if (runtime_count++) return true;
-#if defined(CSM_TARGET_WIN_GL) || defined(CSM_TARGET_LINUX_GL)
+#if defined(CSM_TARGET_WIN_GL) || defined(CSM_TARGET_LINUX_GL) || defined(CSM_TARGET_MAC_GL)
     glewExperimental = GL_TRUE;
     GLenum glew_result = glewInit();
     glGetError();
@@ -90,7 +90,7 @@ bool start_framework(BongoCatError *error) {
         !glGetShaderiv || !glCreateProgram || !glGenFramebuffers) {
         runtime_count = 0;
         bongo_cat_error_set(error, BONGO_CAT_ERROR_PLATFORM,
-            "Required OpenGL 3.3 functions are unavailable");
+            "Required OpenGL shader or framebuffer functions are unavailable");
         return false;
     }
 #endif

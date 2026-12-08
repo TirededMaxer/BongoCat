@@ -8,6 +8,15 @@
 extern "C" {
 #endif
 
+/* Keep the same shader bodies and attribute indices on both GL profiles. */
+#ifdef __APPLE__
+#define BONGO_CAT_VERTEX_GLSL "#version 120\n#define INPUT attribute\n#define OUTPUT varying\n"
+#define BONGO_CAT_FRAGMENT_GLSL "#version 120\n#define INPUT varying\n#define SAMPLE texture2D\n#define pixel gl_FragColor\n"
+#else
+#define BONGO_CAT_VERTEX_GLSL "#version 330 core\n#define INPUT in\n#define OUTPUT out\n"
+#define BONGO_CAT_FRAGMENT_GLSL "#version 330 core\n#define INPUT in\n#define SAMPLE texture\nout vec4 pixel;\n"
+#endif
+
 typedef struct BongoCatGL {
     PFNGLCREATESHADERPROC create_shader;
     PFNGLSHADERSOURCEPROC shader_source;
@@ -16,6 +25,7 @@ typedef struct BongoCatGL {
     PFNGLGETSHADERINFOLOGPROC get_shader_log;
     PFNGLCREATEPROGRAMPROC create_program;
     PFNGLATTACHSHADERPROC attach_shader;
+    PFNGLBINDATTRIBLOCATIONPROC bind_attribute;
     PFNGLLINKPROGRAMPROC link_program;
     PFNGLGETPROGRAMIVPROC get_program_iv;
     PFNGLGETPROGRAMINFOLOGPROC get_program_log;

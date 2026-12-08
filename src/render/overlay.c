@@ -8,19 +8,19 @@
 #include <string.h>
 
 static const char *vertex_source =
-    "#version 330 core\n"
-    "layout(location=0) in vec2 pos; layout(location=1) in vec2 uv;\n"
-    "out vec2 tex; uniform bool mirror;\n"
-    "void main(){float x=mirror?-pos.x:pos.x;gl_Position=vec4(x,pos.y,0,1);tex=uv;}";
+    BONGO_CAT_VERTEX_GLSL
+    "INPUT vec2 position; INPUT vec2 uv;\n"
+    "OUTPUT vec2 tex; uniform bool mirror;\n"
+    "void main(){float x=mirror?-position.x:position.x;gl_Position=vec4(x,position.y,0,1);tex=uv;}";
 static const char *fragment_source =
-    "#version 330 core\n"
-    "in vec2 tex; out vec4 color; uniform sampler2D image;\n"
+    BONGO_CAT_FRAGMENT_GLSL
+    "INPUT vec2 tex;  uniform sampler2D image;\n"
     "uniform bool erase_left;uniform bool erase_right;\n"
-    "void main(){color=texture(image,tex);if(color.a<=.001)discard;"
+    "void main(){pixel=SAMPLE(image,tex);if(pixel.a<=.001)discard;"
     "vec2 dl=(tex-vec2(.700,.515))/vec2(.080,.170);"
     "vec2 dr=(tex-vec2(.275,.397))/vec2(.070,.160);"
     "bool l=dot(dl,dl)<1.;bool r=dot(dr,dr)<1.;"
-    "if((erase_left&&l)||(erase_right&&r))color.rgb=vec3(1);color.rgb*=color.a;}";
+    "if((erase_left&&l)||(erase_right&&r))pixel.rgb=vec3(1);pixel.rgb*=pixel.a;}";
 static void clear_textures(BongoCatOverlay *value) {
     if (value->background) glDeleteTextures(1, &value->background);
     if (value->composite) glDeleteTextures(1, &value->composite);

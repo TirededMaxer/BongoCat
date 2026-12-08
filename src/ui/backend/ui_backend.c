@@ -16,15 +16,15 @@ typedef struct UIVertex {
 } UIVertex;
 
 static const char *vertex_source =
-    "#version 330 core\n"
-    "layout(location=0) in vec2 Position;layout(location=1) in vec2 TexCoord;"
-    "layout(location=2) in vec4 Color;uniform mat4 Projection;"
-    "out vec2 FragUV;out vec4 FragColor;"
-    "void main(){FragUV=TexCoord;FragColor=Color;gl_Position=Projection*vec4(Position,0,1);}";
+    BONGO_CAT_VERTEX_GLSL
+    "INPUT vec2 position;INPUT vec2 uv;"
+    "INPUT vec4 tint;uniform mat4 Projection;"
+    "OUTPUT vec2 FragUV;OUTPUT vec4 FragColor;"
+    "void main(){FragUV=uv;FragColor=tint;gl_Position=Projection*vec4(position,0,1);}";
 static const char *fragment_source =
-    "#version 330 core\n"
-    "in vec2 FragUV;in vec4 FragColor;uniform sampler2D Texture;out vec4 OutColor;"
-    "void main(){OutColor=FragColor*texture(Texture,FragUV);}";
+    BONGO_CAT_FRAGMENT_GLSL
+    "INPUT vec2 FragUV;INPUT vec4 FragColor;uniform sampler2D Texture;"
+    "void main(){pixel=FragColor*SAMPLE(Texture,FragUV);}";
 static BongoCatUIBackend *context_backend;
 
 static void clipboard_copy(nk_handle user, const char *text, int length) {

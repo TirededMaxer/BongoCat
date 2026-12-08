@@ -20,6 +20,8 @@ static bool prepare_nearby_root(BongoCatApp *app, BongoCatError *error) {
 #ifdef _WIN32
     char *current = SDL_GetCurrentDirectory();
     const char *root = current && current[0] ? current : SDL_GetBasePath();
+#elif defined(__APPLE__)
+    const char *root = bongo_cat_macos_nearby_root();
 #else
     const char *root = SDL_GetBasePath();
 #endif

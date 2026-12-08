@@ -47,6 +47,12 @@ static BongoCatPathVisit collect_child(void *userdata,
         list->limited = true; return BONGO_CAT_PATH_SUCCESS;
     }
     if (name[0] == '.') return BONGO_CAT_PATH_CONTINUE;
+#ifdef __APPLE__
+    // An adjacent application bundle is not a folder of user models.
+    size_t length = strlen(name);
+    if (length >= 4 && SDL_strcasecmp(name + length - 4, ".app") == 0)
+        return BONGO_CAT_PATH_CONTINUE;
+#endif
     char path[BONGO_CAT_PATH_CAP];
     if (bongo_cat_path_join(path, sizeof(path), dirname, name) &&
         bongo_cat_path_is_dir(path))

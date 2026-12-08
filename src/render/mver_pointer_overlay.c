@@ -11,17 +11,17 @@
 #include <yyjson.h>
 
 static const char *vertex_source =
-    "#version 330 core\n"
-    "layout(location=0) in vec2 pos;layout(location=1) in vec2 uv;"
-    "layout(location=2) in vec4 tint;out vec2 tex;out vec4 color;"
-    "void main(){gl_Position=vec4(pos,0,1);tex=uv;color=tint;}";
+    BONGO_CAT_VERTEX_GLSL
+    "INPUT vec2 position;INPUT vec2 uv;"
+    "INPUT vec4 tint;OUTPUT vec2 tex;OUTPUT vec4 color;"
+    "void main(){gl_Position=vec4(position,0,1);tex=uv;color=tint;}";
 
 static const char *fragment_source =
-    "#version 330 core\n"
-    "in vec2 tex;in vec4 color;out vec4 outputColor;uniform sampler2D image;"
+    BONGO_CAT_FRAGMENT_GLSL
+    "INPUT vec2 tex;INPUT vec4 color;uniform sampler2D image;"
     "uniform bool textured;void main(){vec4 value=color;"
-    "if(textured)value*=texture(image,tex);if(value.a<=.001)discard;"
-    "value.rgb*=value.a;outputColor=value;}";
+    "if(textured)value*=SAMPLE(image,tex);if(value.a<=.001)discard;"
+    "value.rgb*=value.a;pixel=value;}";
 
 static void clear_textures(BongoCatMverPointerOverlay *value) {
     BongoCatPointerTexture *textures[] = {&value->arm, &value->device,

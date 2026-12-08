@@ -35,6 +35,17 @@ static NSWindow *native_window(BongoCatPlatform *platform) {
         SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, NULL);
 }
 
+const char *bongo_cat_macos_nearby_root(void) {
+    NSURL *bundle = NSBundle.mainBundle.bundleURL;
+    if (![bundle.pathExtension.lowercaseString isEqualToString:@"app"]) return SDL_GetBasePath();
+    NSURL *parent = bundle.URLByDeletingLastPathComponent;
+    NSArray *applicationDirectories = [NSFileManager.defaultManager URLsForDirectory:NSApplicationDirectory
+        inDomains:NSUserDomainMask | NSLocalDomainMask | NSSystemDomainMask];
+    for (NSURL *directory in applicationDirectories)
+        if ([parent.standardizedURL.path isEqualToString:directory.standardizedURL.path]) return NULL;
+    return parent.fileSystemRepresentation;
+}
+
 static void configure_capture_window(NSWindow *window) {
     [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
     [window setSharingType:NSWindowSharingReadOnly];
