@@ -9,12 +9,6 @@ struct nk_color bongo_cat_ui_color_mix(struct nk_color first,
     struct nk_color second, float amount);
 struct nk_color bongo_cat_ui_color_alpha(struct nk_color color,
     float amount);
-void bongo_cat_ui_paint_gradient(struct nk_context *context,
-    struct nk_rect bounds, float rounding, struct nk_color first,
-    struct nk_color second);
-void bongo_cat_ui_paint_radial(struct nk_context *context,
-    struct nk_rect bounds, struct nk_color center, struct nk_color edge,
-    float midpoint, float outer);
 void bongo_cat_ui_paint_radial_circle(struct nk_context *context,
     struct nk_rect bounds, struct nk_color center, struct nk_color edge,
     float midpoint, float outer);

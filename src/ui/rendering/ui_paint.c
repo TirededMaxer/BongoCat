@@ -66,46 +66,13 @@ static bool texture_dimensions(struct nk_context *context,
     return true;
 }
 
-void bongo_cat_ui_paint_gradient(struct nk_context *context,
-    struct nk_rect bounds, float rounding, struct nk_color first,
-    struct nk_color second) {
-    int width, height; float sx, sy; BongoCatUIBackend *backend;
-    if (!texture_dimensions(context, bounds, &width, &height, &sx, &sy,
-        &backend)) {
-        nk_fill_rect(nk_window_get_canvas(context), bounds, rounding,
-            bongo_cat_ui_color_mix(first, second, .5f)); return;
-    }
-    BongoCatUIPaintKey key = {BONGO_CAT_UI_PAINT_GRADIENT, width, height,
-        (int)lroundf(rounding * (sx + sy) * .5f), 0, 0,
-        pack(first), pack(second)};
-    BongoCatUIPaintTexture *item =
-        bongo_cat_ui_paint_cache_get(backend, &key);
-    if (!item) return;
-    if (!bongo_cat_ui_paint_cache_ready(item)) {
-        size_t bytes = (size_t)width * height * 4;
-        unsigned char *pixels = malloc(bytes); if (!pixels) return;
-        for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) {
-            float amount = ((x + .5f) / width + (y + .5f) / height) * .5f;
-            float distance = rounded_distance(x + .5f, y + .5f,
-                (float)width, (float)height, (float)key.radius);
-            pixel(pixels + ((size_t)y * width + x) * 4,
-                bongo_cat_ui_color_mix(first, second, amount), .5f - distance);
-        }
-        if (!bongo_cat_ui_paint_cache_upload(item, pixels, false)) {
-            free(pixels); return;
-        }
-        free(pixels);
-    }
-    bongo_cat_ui_paint_cache_draw(context, bounds, item,
-        nk_rgb(255, 255, 255));
-}
-static void paint_radial(struct nk_context *context, int kind,
+void bongo_cat_ui_paint_radial_circle(struct nk_context *context,
     struct nk_rect bounds, struct nk_color center, struct nk_color edge,
     float midpoint, float outer) {
     int width, height; float sx, sy; BongoCatUIBackend *backend;
     if (!texture_dimensions(context, bounds, &width, &height, &sx, &sy,
         &backend)) return;
-    BongoCatUIPaintKey key = {kind, width, height, 0,
+    BongoCatUIPaintKey key = {BONGO_CAT_UI_PAINT_RADIAL_CIRCLE, width, height, 0,
         (int)lroundf(midpoint * 1000), (int)lroundf(outer * 1000),
         pack(center), pack(edge)};
     bool single_channel = key.first_color == key.second_color;
@@ -118,8 +85,7 @@ static void paint_radial(struct nk_context *context, int kind,
         if (!pixels) return;
         for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) {
             float dx = (2.0f * (x + .5f) - width) / width;
-            float dy = (2.0f * (y + .5f) - height) /
-                (kind == BONGO_CAT_UI_PAINT_RADIAL_CIRCLE ? width : height);
+            float dy = (2.0f * (y + .5f) - height) / width;
             float distance = sqrtf(dx * dx + dy * dy);
             float mix = midpoint > 0 ? clamp01(distance / midpoint) : 1.0f;
             float fade = outer > midpoint ?
@@ -139,20 +105,6 @@ static void paint_radial(struct nk_context *context, int kind,
     }
     bongo_cat_ui_paint_cache_draw(context, bounds, item, single_channel ?
         nk_rgb(center.r, center.g, center.b) : nk_rgb(255, 255, 255));
-}
-
-void bongo_cat_ui_paint_radial(struct nk_context *context,
-    struct nk_rect bounds, struct nk_color center, struct nk_color edge,
-    float midpoint, float outer) {
-    paint_radial(context, BONGO_CAT_UI_PAINT_RADIAL, bounds, center, edge,
-        midpoint, outer);
-}
-
-void bongo_cat_ui_paint_radial_circle(struct nk_context *context,
-    struct nk_rect bounds, struct nk_color center, struct nk_color edge,
-    float midpoint, float outer) {
-    paint_radial(context, BONGO_CAT_UI_PAINT_RADIAL_CIRCLE, bounds, center,
-        edge, midpoint, outer);
 }
 
 void bongo_cat_ui_paint_sidebar_glow(struct nk_context *context,

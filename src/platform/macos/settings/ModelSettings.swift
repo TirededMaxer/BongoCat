@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct SettingsModel: Identifiable {
+struct SettingsModel: Identifiable, Equatable {
     let id: String, name: String, cover: String
     let active: Bool, managed: Bool, preset: Bool
     init?(_ row: [String: Any]) {
@@ -14,7 +14,7 @@ struct SettingsModel: Identifiable {
         preset = row["preset"] as? Bool ?? false
     }
 }
-struct SettingsBehavior: Identifiable {
+struct SettingsBehavior: Identifiable, Equatable {
     let id: String, name: String, shortcut: String
     let expression: Bool
     init?(_ row: [String: Any]) {
@@ -82,7 +82,7 @@ struct ModelsView: View {
             Button(action: { store.action("select",model.id) }) {
                 ZStack {
                     Color.secondary.opacity(0.06)
-                    if let image = NSImage(contentsOfFile: model.cover) { Image(nsImage: image).resizable().scaledToFit() }
+                    if let image = store.cover(at: model.cover) { Image(nsImage: image).resizable().scaledToFit() }
                 }.frame(height: 98)
             }.buttonStyle(PlainButtonStyle())
             if rename == model.id {

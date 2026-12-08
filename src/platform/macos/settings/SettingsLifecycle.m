@@ -12,6 +12,7 @@ extern void bc_settings_release(void *controller);
 extern void bc_settings_show(void *controller, int page);
 extern void bc_settings_hide(void *controller);
 extern void bc_settings_refresh(void *controller);
+extern void bc_settings_invalidate_cover(void *controller, const char *path);
 extern void bc_settings_notice(void *controller, const char *message);
 extern void bc_settings_progress(void *controller, const char *model, float progress);
 
@@ -77,7 +78,9 @@ bool bongo_cat_preferences_shortcuts_blocked(const BongoCatPreferences *p) {
 void bongo_cat_preferences_render(BongoCatPreferences *p) {
     if (!p || !p->visible) return;
     if (p->model_load_visual_active) {
+        bool data_dirty = p->render_dirty;
         float progress = bongo_cat_preferences_model_visual_progress(p, p->model_load_visual_id);
+        p->render_dirty = data_dirty;
         bc_settings_progress(p->native_settings, p->model_load_visual_id, progress);
         if (p->model_loading) return;
     } else if (p->render_dirty) {
@@ -93,9 +96,14 @@ void bongo_cat_preferences_render(BongoCatPreferences *p) {
     bc_settings_refresh(p->native_settings);
 }
 void bongo_cat_preferences_invalidate(BongoCatPreferences *p) { if (p) p->render_dirty = true; }
-void bongo_cat_preferences_models_changed(BongoCatPreferences *p) { bongo_cat_preferences_invalidate(p); }
+void bongo_cat_preferences_models_changed(BongoCatPreferences *p) {
+    if (p && p->native_settings) bc_settings_invalidate_cover(p->native_settings, NULL);
+    bongo_cat_preferences_invalidate(p);
+}
 bool bongo_cat_preferences_model_cover_reload(BongoCatApp *app,const char *path) {
-    (void)path; bongo_cat_preferences_invalidate(app->preferences); return true;
+    BongoCatPreferences *p = app->preferences;
+    if (p && p->native_settings) bc_settings_invalidate_cover(p->native_settings, path);
+    return true;
 }
 void bongo_cat_preferences_notice_show(BongoCatApp *app,const char *message,bool error) {
     (void)error;

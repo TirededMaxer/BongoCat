@@ -124,23 +124,6 @@ void bongo_cat_pref_description(struct nk_context *context, const char *text,
     context->style.text.padding = text_padding;
     nk_style_pop_font(context);
 }
-static bool secondary_button(struct nk_context *context, const char *label) {
-    BongoCatUIPalette p = bongo_cat_ui_palette(bongo_cat_ui_dark(context));
-    struct nk_style_button style = context->style.button;
-    style.normal = nk_style_item_color(p.field);
-    style.hover = nk_style_item_color(p.selection);
-    style.active = nk_style_item_color(p.selection);
-    style.border_color = p.border_subtle;
-    style.border = 1;
-    style.rounding = 10;
-    style.text_normal = p.text;
-    style.text_hover = p.accent;
-    style.text_active = p.accent;
-    struct nk_rect bounds = nk_widget_bounds(context);
-    if (nk_input_is_mouse_hovering_rect(&context->input, bounds))
-        bongo_cat_ui_cursor_hover_rect(context, bounds, BONGO_CAT_UI_CURSOR_POINTER);
-    return nk_button_label_styled(context, &style, label) != 0;
-}
 void bongo_cat_pref_section(struct nk_context *context, const char *title) {
     section_context = context; section_first = true;
     struct nk_rect bounds;
@@ -237,29 +220,4 @@ int bongo_cat_pref_combo(struct nk_context *context, const char *id,
         items, count, selected);
     nk_layout_row_end(context); bongo_cat_pref_description(context, detail, lines);
     form_end(context, &saved); return selected;
-}
-bool bongo_cat_pref_button(struct nk_context *context, const char *id,
-    const char *title, const char *detail, const char *button) {
-    int lines = bongo_cat_pref_detail_lines(context, detail); FormStyle saved;
-    if (!form_begin(context, id, lines, &saved)) return false;
-    form_title(context, title); bool result = secondary_button(context, button);
-    nk_layout_row_end(context); bongo_cat_pref_description(context, detail, lines);
-    form_end(context, &saved); return result;
-}
-void bongo_cat_pref_status(struct nk_context *context, const char *id,
-    const char *title, const char *detail) {
-    int lines = bongo_cat_pref_detail_lines(context, detail); FormStyle saved;
-    if (!form_begin(context, id, lines, &saved)) return;
-    BongoCatUIPalette p = bongo_cat_ui_palette(bongo_cat_ui_dark(context));
-    nk_layout_row_dynamic(context, 44, 1);
-    struct nk_rect row; nk_widget(&row, context);
-    nk_fill_circle(nk_window_get_canvas(context),
-        nk_rect(row.x, row.y + (row.h - 10) * .5f, 10, 10), p.accent);
-    const struct nk_user_font *font = bongo_cat_ui_label_font(context);
-    struct nk_rect text = nk_rect(row.x + 20,
-        row.y + (row.h - font->height) * .5f, row.w - 20, font->height);
-    nk_draw_text(nk_window_get_canvas(context), text, title, nk_strlen(title),
-        font, nk_rgba(0, 0, 0, 0), p.text);
-    bongo_cat_pref_description(context, detail, lines);
-    form_end(context, &saved);
 }

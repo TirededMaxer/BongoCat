@@ -24,6 +24,11 @@ static void update_model(BongoCatApp *app, uint64_t now) {
 
 static bool render(BongoCatApp *app, bool present) {
     uint64_t now = SDL_GetTicksNS();
+#ifdef __APPLE__
+    // Keep advancing Live2D and allow offscreen captures while the pet is faded out.
+    if (present && app->hover_hidden && !app->hover_fade_start_ns &&
+        bongo_cat_platform_get_opacity(&app->platform) == 0.0f) return false;
+#endif
     if (app->render_retry_ns > now) return false;
     if (!SDL_GL_MakeCurrent(app->window, app->gl_context)) {
         app->dirty = true;
@@ -190,13 +195,13 @@ void bongo_cat_app_loop(BongoCatApp *app) {
         bongo_cat_app_capture_pending_model_cover(app);
         if (app->session.window.visible && !app->window_minimized && app->dirty)
             render(app, true);
+        bongo_cat_config_store_update(app, now);
         bongo_cat_preferences_render(app->preferences);
         bongo_cat_preferences_process_model_selection(app->preferences);
         if (app->session.window.visible && !app->window_minimized && app->dirty)
             render(app, true);
         bongo_cat_tray_sync(app->tray);
         bongo_cat_window_raise_when_due(app, now);
-        bongo_cat_config_store_update(app, now);
         if (app->smoke_deadline_ns && now >= app->smoke_deadline_ns)
             app->running = false;
     }

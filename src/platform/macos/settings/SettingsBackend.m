@@ -48,12 +48,31 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         @"LeftArrow":@"ArrowLeft", @"RightArrow":@"ArrowRight", @"UpArrow":@"ArrowUp", @"DownArrow":@"ArrowDown"};
     return aliases[string(name)] ?: string(name);
 }
-- (NSDictionary *)snapshot {
+- (NSString *)assetRoot {
+    BongoCatPreferences *p = self.context;
+    return p ? string(p->app->asset_root) : @"";
+}
+- (NSDictionary *)options {
     BongoCatPreferences *p = self.context;
     if (!p) return @{};
     BongoCatApp *app = p->app;
     BongoCatSettings *s = &app->settings;
     BongoCatWindowState *w = &app->session.window;
+    return @{@"pass":@(s->window.pass_through), @"top":@(s->window.always_on_top),
+        @"hoverAvailable":@(bongo_cat_hover_available(&s->window)), @"hover":@(s->window.hide_on_hover), @"delay":@(s->window.hide_delay_seconds), @"solid":@(s->window.obs_background),
+        @"color":@(s->window.obs_background_color), @"scale":@(w->scale_percent), @"opacity":@(w->opacity_percent),
+        @"round":@(s->window.round_corners), @"radius":@(s->window.corner_percent), @"keep":@(s->window.keep_in_screen),
+        @"random":@(s->window.random_expression), @"interval":@(s->window.random_expression_interval_seconds),
+        @"mirror":@(s->model.mirror), @"mouseMirror":@(s->model.mouse_mirror), @"center":@(s->model.mouse_centered),
+        @"ignore":@(s->model.ignore_mouse), @"fps":@(s->model.max_fps), @"multi":@(s->model.multiple_pets),
+        @"auto":@(s->app.autostart), @"language":@(s->app.language), @"theme":@(s->app.theme),
+        @"busy":@(bongo_cat_preferences_import_is_open(p->import_dialog) || bongo_cat_app_model_refresh_busy(app))};
+}
+- (NSDictionary *)snapshot {
+    BongoCatPreferences *p = self.context;
+    if (!p) return @{};
+    BongoCatApp *app = p->app;
+    BongoCatSettings *s = &app->settings;
     NSMutableArray *models = [NSMutableArray array], *behaviors = [NSMutableArray array];
     NSMutableDictionary *shortcuts = [NSMutableDictionary dictionary];
     for (NSString *k in @[@"cat",@"preferences",@"pass",@"top",@"mirror"])
@@ -65,7 +84,7 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
         [models addObject:@{@"id":string(e->id), @"name":string(name),
             @"cover":[path stringByAppendingPathComponent:@"resources/cover.png"],
             @"active":@(bongo_cat_app_model_active(app,e->id)), @"managed":@(e->managed),
-            @"preset":@(e->preset), @"mode":@(e->mode)}];
+            @"preset":@(e->preset)}];
     }
     for (size_t i = 0; i < app->behaviors.count; ++i) {
         BongoCatBehaviorEntry *e = &app->behaviors.entries[i];
@@ -76,15 +95,7 @@ static BongoCatBehaviorShortcut *binding(BongoCatSettings *settings, const char 
             @"expression":@(e->kind == BONGO_CAT_BEHAVIOR_EXPRESSION), @"shortcut":string(b ? b->shortcut : "")}];
     }
     return @{@"models":models, @"behaviors":behaviors, @"shortcuts":shortcuts, @"primary":string(app->session.active_model_id),
-        @"assets":string(app->asset_root), @"options":@{@"pass":@(s->window.pass_through), @"top":@(s->window.always_on_top),
-        @"hoverAvailable":@(bongo_cat_hover_available(&s->window)), @"hover":@(s->window.hide_on_hover), @"delay":@(s->window.hide_delay_seconds), @"solid":@(s->window.obs_background),
-        @"color":@(s->window.obs_background_color), @"scale":@(w->scale_percent), @"opacity":@(w->opacity_percent),
-        @"round":@(s->window.round_corners), @"radius":@(s->window.corner_percent), @"keep":@(s->window.keep_in_screen),
-        @"random":@(s->window.random_expression), @"interval":@(s->window.random_expression_interval_seconds),
-        @"mirror":@(s->model.mirror), @"mouseMirror":@(s->model.mouse_mirror), @"center":@(s->model.mouse_centered),
-        @"ignore":@(s->model.ignore_mouse), @"fps":@(s->model.max_fps), @"multi":@(s->model.multiple_pets),
-        @"auto":@(s->app.autostart), @"language":@(s->app.language), @"theme":@(s->app.theme),
-        @"busy":@(bongo_cat_preferences_import_is_open(p->import_dialog) || bongo_cat_app_model_refresh_busy(app))}};
+        @"options":[self options]};
 }
 - (NSString *)importFolders:(NSArray<NSURL *> *)folders {
     BongoCatPreferences *p = self.context;

@@ -14,17 +14,15 @@ final class SettingsStore: ObservableObject {
     @Published var recording: String?
     private var recordingOriginal: String?
     private var recordingBehavior = false
-    var primary = ""
+    @Published private(set) var primary = ""
+    private let covers = NSCache<NSString, NSImage>()
     var logo: NSImage?
     var icons = [NSImage]()
     private var monitor: Any?
 
     init(_ backend: BCSettingsBackend) {
         self.backend = backend
-        let snapshot = backend.snapshot()
-        update(snapshot)
-        let assets = snapshot["assets"] as? String ?? ""
-        let root = URL(fileURLWithPath: assets)
+        let root = URL(fileURLWithPath: backend.assetRoot())
         logo = NSImage(contentsOf: root.appendingPathComponent("bongocat.png"))
         if let atlas = NSImage(contentsOf: root.appendingPathComponent("ui-symbols@4x.png")),
            let cg = atlas.cgImage(forProposedRect: nil, context: nil, hints: nil) {
@@ -37,14 +35,28 @@ final class SettingsStore: ObservableObject {
         }
     }
     func refresh() {
-        update(backend.snapshot())
+        let snapshot = backend.snapshot()
+        let active = snapshot["primary"] as? String ?? ""
+        let values = snapshot["options"] as? [String: NSNumber] ?? [:]
+        let catalog = (snapshot["models"] as? [[String: Any]] ?? []).compactMap(SettingsModel.init)
+        let actions = (snapshot["behaviors"] as? [[String: Any]] ?? []).compactMap(SettingsBehavior.init)
+        let keys = snapshot["shortcuts"] as? [String: String] ?? [:]
+        if active != primary { primary = active }
+        if options != values { options = values }
+        if catalog != models { models = catalog }
+        if actions != behaviors { behaviors = actions }
+        if keys != shortcuts { shortcuts = keys }
     }
-    private func update(_ snapshot: [String: Any]) {
-        primary = snapshot["primary"] as? String ?? ""
-        options = snapshot["options"] as? [String: NSNumber] ?? [:]
-        models = (snapshot["models"] as? [[String: Any]] ?? []).compactMap(SettingsModel.init)
-        behaviors = (snapshot["behaviors"] as? [[String: Any]] ?? []).compactMap(SettingsBehavior.init)
-        shortcuts = snapshot["shortcuts"] as? [String: String] ?? [:]
+    func cover(at path: String) -> NSImage? {
+        if let image = covers.object(forKey: path as NSString) { return image }
+        guard let image = NSImage(contentsOfFile: path) else { return nil }
+        covers.setObject(image, forKey: path as NSString)
+        return image
+    }
+    func invalidateCovers(_ path: String? = nil) {
+        if let path = path { covers.removeObject(forKey: path as NSString) }
+        else { covers.removeAllObjects() }
+        objectWillChange.send()
     }
     func t(_ key: String, _ fallback: String) -> String { backend.text(key, fallback) }
     func number(_ key: String) -> Double { options[key]?.doubleValue ?? 0 }
@@ -58,11 +70,11 @@ final class SettingsStore: ObservableObject {
     func set(_ key: String, _ value: Double) { action("option", key, String(value)) }
     func action(_ action: String, _ target: String = "", _ value: String = "") {
         if let error = backend.apply(action, target, value) { notify(error) }
-        if action != "close" { refresh() }
+        // AppKit may keep the main loop inside a stepper tracking session.
+        if action == "option" { options = backend.options() }
     }
     func importFolders(_ urls: [URL]) {
         if let error = backend.importFolders(urls) { notify(error) }
-        refresh()
     }
     func chooseFolders() {
         guard let window = NSApp.keyWindow else { return }
@@ -119,7 +131,6 @@ final class SettingsStore: ObservableObject {
             } else {
                 primaryKey = event.keyCode
                 self.recordingOriginal = original ?? ""
-                self.refresh()
             }
             return nil
         }
@@ -159,6 +170,7 @@ private final class SettingsController: NSObject, NSWindowDelegate {
     func windowDidResignKey(_ notification: Notification) { store.stopRecording() }
     func hide() {
         store.stopRecording()
+        store.invalidateCovers()
         if let sheet = window?.attachedSheet { window?.endSheet(sheet) }
         window?.orderOut(nil)
     }
@@ -183,6 +195,9 @@ private func controller(_ pointer: UnsafeMutableRawPointer) -> SettingsControlle
     } else if settings.store.loadOutline != nil {
         settings.store.loadOutline = nil
     }
+}
+@_cdecl("bc_settings_invalidate_cover") func invalidateCover(_ p: UnsafeMutableRawPointer, _ path: UnsafePointer<CChar>?) {
+    controller(p).store.invalidateCovers(path.map { String(cString: $0) })
 }
 @_cdecl("bc_settings_notice") func noticeSettings(_ p: UnsafeMutableRawPointer, _ message: UnsafePointer<CChar>) {
     controller(p).store.notify(String(cString: message))

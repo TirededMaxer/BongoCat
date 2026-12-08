@@ -50,6 +50,7 @@ void bongo_cat_app_update_hover(BongoCatApp *app, uint64_t now) {
             (!app->left_mouse_down && !app->right_mouse_down));
     if (hide != app->hover_hidden) {
         app->hover_hidden = hide;
+        app->dirty = true;
         app->hover_fade_start_opacity = bongo_cat_platform_get_opacity(&app->platform);
         app->hover_fade_start_ns = now;
         bongo_cat_window_sync_click_through(app);

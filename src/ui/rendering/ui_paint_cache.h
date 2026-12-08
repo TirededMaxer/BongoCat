@@ -8,8 +8,6 @@
 #include <stdint.h>
 
 typedef enum BongoCatUIPaintKind {
-    BONGO_CAT_UI_PAINT_GRADIENT = 1,
-    BONGO_CAT_UI_PAINT_RADIAL = 2,
     BONGO_CAT_UI_PAINT_SHADOW = 3,
     BONGO_CAT_UI_PAINT_RADIAL_CIRCLE = 4,
     BONGO_CAT_UI_PAINT_DASHED_ROUNDED = 5,
